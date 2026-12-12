@@ -1,0 +1,34 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1'
+const ASSET_BASE = import.meta.env.VITE_ASSET_BASE_URL || 'http://localhost:8000'
+
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, options)
+  const contentType = response.headers.get('content-type') || ''
+  const body = contentType.includes('application/json') ? await response.json() : await response.text()
+  if (!response.ok) {
+    const detail = typeof body === 'object' ? body?.detail : body
+    throw new Error(detail || `Request failed (${response.status})`)
+  }
+  return body
+}
+
+export const assetUrl = (path) => path?.startsWith('http') ? path : `${ASSET_BASE}${path || ''}`
+
+export const api = {
+  health: () => request('/health'),
+  getTravel: () => request('/travel'),
+  getDestination: (slug) => request(`/travel/${encodeURIComponent(slug)}`),
+  getIndiaMap: () => request('/map/india-states'),
+  getCountries: () => request('/locations/countries'),
+  getStates: (country) => request(`/locations/states?country=${encodeURIComponent(country)}`),
+  getCities: (country, state) => request(`/locations/cities?country=${encodeURIComponent(country)}&state=${encodeURIComponent(state)}`),
+  login: (credentials) => request('/admin/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(credentials),
+  }),
+  createTravel: (token, payload, images) => {
+    const form = new FormData()
+    form.append('payload', JSON.stringify(payload))
+    images.forEach((file) => form.append('images', file))
+    return request('/admin/travel', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form })
+  },
+}
