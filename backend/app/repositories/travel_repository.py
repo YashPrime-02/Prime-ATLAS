@@ -42,6 +42,8 @@ class TravelRepository:
             "country": first["country"],
             "state": first["state"],
             "city": first["city"],
+            "latitude": first.get("latitude"),
+            "longitude": first.get("longitude"),
             "visit_count": len(entries),
             "photo_count": len(photos),
             "photos": photos,

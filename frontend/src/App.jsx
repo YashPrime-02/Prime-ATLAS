@@ -8,8 +8,9 @@ import PlacePage from './pages/PlacePage'
 export default function App() {
   const [modalOpen, setModalOpen] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [initialLocation, setInitialLocation] = useState(null)
   const location = useLocation()
-  const openModal = () => setModalOpen(true)
+  const openModal = (location = null) => { setInitialLocation(location); setModalOpen(true) }
 
   return (
     <div className="app-shell" key={location.pathname}>
@@ -20,7 +21,7 @@ export default function App() {
         <Route path="*" element={<Home refreshKey={refreshKey} onAddMemory={openModal} />} />
       </Routes>
       <Footer />
-      <AddMemoryModal open={modalOpen} onClose={() => setModalOpen(false)} onCreated={() => setRefreshKey((value) => value + 1)} />
+      <AddMemoryModal open={modalOpen} initialLocation={initialLocation} onClose={() => setModalOpen(false)} onCreated={() => setRefreshKey((value) => value + 1)} />
     </div>
   )
 }

@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowDown, ArrowUpRight, Camera, MapPin, MoveUpRight } from 'lucide-react'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import IndiaMap from '../components/IndiaMap'
 import AtlasLoader from '../components/AtlasLoader'
+import GlobeStage from '../components/GlobeStage'
 import { api } from '../services/api'
 
 export default function Home({ refreshKey, onAddMemory }) {
@@ -28,8 +30,35 @@ export default function Home({ refreshKey, onAddMemory }) {
     entries.forEach((entry) => { if (!unique.has(entry.slug)) unique.set(entry.slug, entry) })
     return [...unique.values()]
   }, [entries])
-  const visitedStates = useMemo(() => new Set(entries.map((entry) => entry.state)).size, [entries])
+  const visitedStates = useMemo(() => new Set(entries.filter((entry) => entry.country?.toLowerCase() === 'india').map((entry) => entry.state)).size, [entries])
   const totalPhotos = useMemo(() => entries.reduce((sum, entry) => sum + (entry.photos?.length || 0), 0), [entries])
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger)
+    const context = gsap.context(() => {
+      gsap.fromTo('.atlas-section .section-heading',
+        { y: 48, opacity: 0, rotateX: 5 },
+        { y: 0, opacity: 1, rotateX: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: '.atlas-section', start: 'top 78%', once: true } },
+      )
+      gsap.fromTo('.map-column',
+        { y: 70, opacity: 0, rotateX: 7, transformPerspective: 1000 },
+        { y: 0, opacity: 1, rotateX: 0, duration: 1.05, ease: 'power3.out', scrollTrigger: { trigger: '.atlas-layout', start: 'top 82%', once: true } },
+      )
+      gsap.fromTo('.atlas-aside',
+        { x: 34, opacity: 0, rotateY: -5 },
+        { x: 0, opacity: 1, rotateY: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: '.atlas-layout', start: 'top 78%', once: true } },
+      )
+      gsap.fromTo('.destinations-section .section-heading, .destination-row, .empty-journal',
+        { y: 34, opacity: 0, rotateX: 3 },
+        { y: 0, opacity: 1, rotateX: 0, duration: .75, stagger: .09, ease: 'power3.out', scrollTrigger: { trigger: '.destinations-section', start: 'top 80%', once: true } },
+      )
+      gsap.fromTo('.closing-note > *',
+        { y: 30, opacity: 0, rotateX: 4 },
+        { y: 0, opacity: 1, rotateX: 0, duration: .8, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: '.closing-note', start: 'top 84%', once: true } },
+      )
+    })
+    return () => context.revert()
+  }, [loading, destinations.length])
 
   const openDestination = (entry) => navigate(`/place/${entry.slug}`)
 
@@ -45,6 +74,20 @@ export default function Home({ refreshKey, onAddMemory }) {
             <button className="text-button" onClick={onAddMemory}>Add to the journey <MoveUpRight size={15} /></button>
           </div>
         </div>
+        <div className="hero-globe-wrap">
+          <GlobeStage interactive scrollRotate />
+          <div className="globe-caption"><span>01</span><strong>PLANET EARTH</strong><small>INDIA IN FOCUS</small></div>
+          <div className="globe-hud"><span>NASA BLUE MARBLE</span><strong>78.9° E</strong><small>INDIAN SUBCONTINENT</small></div>
+          <div className="globe-interaction-hint">DRAG TO ROTATE <i /> SCROLL TO EXPLORE</div>
+          <a
+            className="globe-credit"
+            href="https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Imagery: R. Stöckli / NASA GSFC
+          </a>
+        </div>
         <div className="hero-side-note"><span>LATITUDE  /  LONGITUDE</span><strong>Somewhere between<br />here and there.</strong><div className="side-note-rule" /></div>
         <div className="hero-decoration" aria-hidden="true"><div className="deco-circle deco-circle-a" /><div className="deco-circle deco-circle-b" /><span>IN</span></div>
         <div className="hero-bottomline"><span>01 — THE ATLAS</span><span>SCROLL TO DISCOVER <ArrowDown size={13} /></span></div>
@@ -57,7 +100,7 @@ export default function Home({ refreshKey, onAddMemory }) {
         </div>
         <div className="atlas-layout">
           <div className="map-column">
-            {loading ? <div className="map-loading"><AtlasLoader label="Gathering your journeys" /></div> : <IndiaMap entries={entries} onOpenDestination={openDestination} onEmptyState={() => onAddMemory()} />}
+            {loading ? <div className="map-loading"><AtlasLoader label="Gathering your journeys" /></div> : <IndiaMap entries={entries} onOpenDestination={openDestination} onEmptyState={(stateName) => onAddMemory({ country: 'India', state: stateName })} />}
           </div>
           <aside className="atlas-aside">
             <div className="aside-index">A / 001</div>

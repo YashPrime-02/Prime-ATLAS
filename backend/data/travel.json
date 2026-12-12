@@ -1,1 +1,78 @@
-[]
+[
+  {
+    "id": "b1793fabd1cc4d2b9fa4047fe361356f",
+    "slug": "mumbai-maharashtra-india",
+    "country": "India",
+    "state": "Maharashtra",
+    "city": "Mumbai",
+    "visited_on": "2024-02-02",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [
+      "Flight"
+    ],
+    "latitude": 19.07283,
+    "longitude": 72.88261,
+    "photos": [
+      {
+        "url": "/uploads/c172042052f645c6b618ef1071c0745b.jpg",
+        "filename": "witcher.jpg"
+      }
+    ],
+    "created_at": "2026-12-12T09:27:07.041265+00:00"
+  },
+  {
+    "id": "08823efb0b5f4e81a455c80ff917ff23",
+    "slug": "lucknow-uttar-pradesh-india",
+    "country": "India",
+    "state": "Uttar Pradesh",
+    "city": "Lucknow",
+    "visited_on": "2026-10-31",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [
+      "Flight"
+    ],
+    "latitude": 26.83928,
+    "longitude": 80.92313,
+    "photos": [
+      {
+        "url": "/uploads/e03ff072dad34b51b398b0deb8c08ec0.png",
+        "filename": "Screenshot (31).png"
+      }
+    ],
+    "created_at": "2026-12-12T09:32:05.971972+00:00"
+  },
+  {
+    "id": "0afa7ecffcf7452f9fc11335c5f07f2d",
+    "slug": "coorg-karnataka-india",
+    "country": "India",
+    "state": "Karnataka",
+    "city": "Coorg",
+    "visited_on": "2026-09-11",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [
+      "Bus"
+    ],
+    "latitude": 12.42602,
+    "longitude": 75.7382,
+    "photos": [],
+    "created_at": "2026-12-12T09:47:16.639064+00:00"
+  },
+  {
+    "id": "6cb795f04f7b46979f21bf6b1b6670b9",
+    "slug": "begusar-i-bihar-india",
+    "country": "India",
+    "state": "Bihar",
+    "city": "Begusarāi",
+    "visited_on": "2026-12-12",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 25.41853,
+    "longitude": 86.13389,
+    "photos": [],
+    "created_at": "2026-12-12T09:51:14.091392+00:00"
+  }
+]

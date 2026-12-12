@@ -1,7 +1,8 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1'
-const ASSET_BASE = import.meta.env.VITE_ASSET_BASE_URL || 'http://localhost:8000'
+const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
+const ASSET_BASE = import.meta.env.VITE_ASSET_BASE_URL?.replace(/\/+$/, '')
 
 async function request(path, options = {}) {
+  if (!API_BASE) throw new Error('VITE_API_BASE_URL is not configured. Copy frontend/.env.example to frontend/.env.')
   const response = await fetch(`${API_BASE}${path}`, options)
   const contentType = response.headers.get('content-type') || ''
   const body = contentType.includes('application/json') ? await response.json() : await response.text()
@@ -12,7 +13,7 @@ async function request(path, options = {}) {
   return body
 }
 
-export const assetUrl = (path) => path?.startsWith('http') ? path : `${ASSET_BASE}${path || ''}`
+export const assetUrl = (path) => path?.startsWith('http') ? path : ASSET_BASE ? `${ASSET_BASE}${path || ''}` : path || ''
 
 export const api = {
   health: () => request('/health'),

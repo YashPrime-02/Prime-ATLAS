@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowUpRight, CalendarDays, CarFront, Mountain, TrainFront } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, CalendarDays, Camera, CarFront, Compass, Mountain, TrainFront } from 'lucide-react'
 import { gsap } from 'gsap'
 import { api, assetUrl } from '../services/api'
 import AtlasLoader from '../components/AtlasLoader'
@@ -67,10 +67,11 @@ export default function PlacePage() {
           <div className="place-metadata">
             <span><Camera size={14} /> {destination.photo_count} frames</span>
             <span><CalendarDays size={14} /> {destination.visit_count} {destination.visit_count === 1 ? 'visit' : 'visits'}</span>
-            <span><MapPinIcon /> INDIA</span>
+            <span><MapPinIcon /> {destination.country.toUpperCase()}</span>
+            {destination.latitude != null && destination.longitude != null && <span><Compass size={13} /> {Math.abs(destination.latitude).toFixed(2)}° {destination.latitude >= 0 ? 'N' : 'S'} · {Math.abs(destination.longitude).toFixed(2)}° {destination.longitude >= 0 ? 'E' : 'W'}</span>}
           </div>
         </div>
-        <div className="place-hero-stamp"><span>TRAVEL<br />NOTES</span><strong>IN</strong><small>INDIA · 2026</small></div>
+        <div className="place-hero-stamp"><span>TRAVEL<br />NOTES</span><strong>{destination.country.slice(0, 2).toUpperCase()}</strong><small>{destination.country.toUpperCase()} · 2026</small></div>
       </section>
 
       <section className="gallery-section">

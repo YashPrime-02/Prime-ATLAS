@@ -3,11 +3,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    countries_api_base_url: str = "https://countriesnow.space/api/v0.1/countries"
-    india_geojson_url: str = "https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@2884453/geojson/india.geojson"
-    admin_username: str = "atlas-admin"
-    admin_password: str = "change-this-password"
-    cors_origins: str = "http://localhost:5173"
+    countries_api_base_url: str
+    india_geojson_url: str
+    geocoding_api_url: str = "https://geocoding-api.open-meteo.com/v1/search"
+    google_drive_thumbnail_url_template: str = "https://drive.google.com/thumbnail?id={file_id}&sz=w1600"
+    admin_username: str
+    admin_password: str
+    cors_origins: str
     data_file: str = "./data/travel.json"
     upload_dir: str = "./uploads"
     map_cache_file: str = "./data/india-states.geojson"

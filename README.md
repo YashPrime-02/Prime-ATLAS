@@ -1,6 +1,6 @@
 # Elsewhere — Personal Travel Atlas
 
-A React + Tailwind + GSAP frontend backed by a small FastAPI service. It starts without a database: destination metadata is stored in a JSON file and uploaded photos are stored on disk.
+A cinematic personal travel atlas built with React, Tailwind CSS, GSAP, Three.js and FastAPI. It begins without a relational database: visit metadata is persisted in a JSON file and uploaded photos are stored locally.
 
 ## Project structure
 
@@ -17,36 +17,36 @@ travel-atlas-starter/
 │   └── uploads/             # Uploaded photos (created at runtime)
 └── frontend/
     └── src/
-        ├── components/      # Header, map, modal, loader
+        ├── components/      # Header, 3D globe, extruded map, modal, loader
         ├── pages/           # Atlas home + destination gallery
         ├── services/        # Backend API client
-        └── styles/          # Tailwind import + custom visual system
+        └── styles/          # Tailwind import + cinematic UI system
 ```
 
 ## Run locally
 
+Run the backend and frontend in separate terminals and keep both running while using the app.
+
 ### 1. Backend
 
-```bash
+```powershell
+# Run from the repository root.
 cd backend
 python -m venv .venv
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env
+# Create backend\.env locally and configure the required settings below.
 uvicorn app.main:app --reload --port 8000
 ```
 
-Set a private `ADMIN_PASSWORD` in `backend/.env` before using the admin modal. The example value is a placeholder only.
+Set private `ADMIN_USERNAME` and `ADMIN_PASSWORD` values in `backend/.env` before using the admin modal. `GEOCODING_API_URL` and `GOOGLE_DRIVE_THUMBNAIL_URL_TEMPLATE` have built-in defaults and can be overridden there.
 
 ### 2. Frontend
 
-In another terminal:
-
-```bash
+```powershell
 cd frontend
 npm install
-cp .env.example .env
+# Create frontend\.env with the VITE_* settings listed below.
 npm run dev
 ```
 
@@ -54,21 +54,36 @@ Open `http://localhost:5173`.
 
 ## Current implementation
 
-- India map boundary is fetched by FastAPI from `INDIA_GEOJSON_URL` and cached locally on first request.
-- Country, state, and city options are loaded from CountriesNow through backend proxy endpoints. No provider URL or API key is placed in browser code.
-- Admin credentials are checked by FastAPI. The browser receives a short-lived bearer token only after login.
-- Visit records are persisted in `backend/data/travel.json`.
-- Uploaded images are stored in `backend/uploads/` and exposed by FastAPI's static file route.
-- Each destination page groups visits by city + state and paginates photographs at 12 per page.
-- GSAP is used for the landing intro, map zoom transition, and gallery reveals. State shapes and image cards have hover treatments.
+- Three.js renders an animated 3D globe in the opening scene using NASA Blue Marble imagery (credited in the globe HUD), with India highlighted.
+- GSAP + ScrollTrigger animate page sections in 3D as the user scrolls; map-to-city transitions also rotate and zoom the globe to saved coordinates.
+- India state boundaries are fetched as GeoJSON and overlaid on real OpenStreetMap tiles, with visible map attribution.
+- Hovering a state shows cities already recorded in that state. Geocoded destination pins can be clicked directly; clicking a state with several visits opens a city selector.
+- Selecting a destination runs a state-map zoom and an animated 3D globe fly-in to the saved coordinates before opening the destination gallery.
+- Clicking an unvisited state opens the admin flow with that state preselected.
+- Country options are fetched from CountriesNow through FastAPI.
+- India state/region options are derived from the same fetched GeoJSON boundaries as the map, so dropdown names always match the plotted regions. Other countries use CountriesNow’s country-scoped `GET /states/q` route; India can use that route as a fallback if GeoJSON is unavailable.
+- City options are fetched through CountriesNow’s documented `POST /state/cities` route, with the country and state in the JSON body.
+- On save, the backend resolves the city + region to WGS84 coordinates through Open-Meteo Geocoding and stores latitude/longitude. A geocoding outage does not block saving.
+- Location responses are normalized, deduplicated and cached in-process for 12 hours. A failed request can use the last successful in-process response.
+- Admin credentials are checked by FastAPI. The browser receives a short-lived bearer token after login.
+- Admin form supports date, altitude, transport modes, local multi-file uploads, and multiple Google Drive file-sharing links (one per line).
+- Drive links are accepted only from `drive.google.com` file URLs. The Drive file must be shared as **Anyone with the link — Viewer** for its thumbnail to be visible. Folder links are not supported.
+- Visit records are persisted in `backend/data/travel.json`; local photos are stored in `backend/uploads/`.
+- Destination pages group visits by city + state + country and paginate photographs at 12 per page.
 
-## Next build milestones
+## Environment configuration
 
-1. **Geographic consistency:** validate provider state/city names against map GeoJSON names and introduce a canonical location ID mapping; the external city provider is community-curated and should be treated as a convenience source, not a government authority.
-2. **True Earth fly-in:** add a Three.js / `three-globe` globe with a geocoding source for city coordinates, then transition from globe to state map to destination gallery.
-3. **Production media:** move uploaded photos to object storage and generate thumbnails; the current disk storage is intended for local development or a persistent single server.
-4. **Security:** replace in-memory sessions with signed/rotating sessions, add rate limiting and image size/type validation before public deployment.
-5. **Optional database:** move the repository implementation to PostgreSQL when you need multi-device editing, backup workflows, search, or concurrent admins. The API/service boundaries can remain stable.
+Configure these backend settings in `backend/.env`:
+
+- `COUNTRIES_API_BASE_URL`
+- `INDIA_GEOJSON_URL`
+- `ADMIN_USERNAME`
+- `ADMIN_PASSWORD`
+- `CORS_ORIGINS`
+
+`GEOCODING_API_URL` defaults to `https://geocoding-api.open-meteo.com/v1/search`. `GOOGLE_DRIVE_THUMBNAIL_URL_TEMPLATE` defaults to `https://drive.google.com/thumbnail?id={file_id}&sz=w1600`.
+
+The frontend needs `VITE_API_BASE_URL` and `VITE_ASSET_BASE_URL`, plus `VITE_GOOGLE_DRIVE_THUMBNAIL_URL_TEMPLATE` for Drive link previews.
 
 ## API contract
 
@@ -80,10 +95,13 @@ Open `http://localhost:5173`.
 - `GET /api/v1/locations/cities?country=India&state=Karnataka`
 - `GET /api/v1/map/india-states`
 - `POST /api/v1/admin/login`
-- `POST /api/v1/admin/travel` (multipart form with `payload` JSON and repeated `images` files; bearer token required)
+- `POST /api/v1/admin/travel` (multipart form with `payload` JSON, repeated `images` files, and `photo_links` inside the JSON payload; bearer token required)
 
-### Data-source notes
+## Notes and limitations
 
-The India boundary URL is pinned to a commit of the community-curated `udit-001/india-maps-data` GeoJSON collection. The repo states the map is curated from public sources and is intended for personal use; it is not an official surveying authority. CountriesNow is also community-curated and its own documentation warns that the data is not guaranteed complete or correct. Before publishing the atlas publicly, verify state names/boundaries and country-state-city coverage, and retain the source attribution/usage terms.
-
-Map boundary data is loaded from the community collection maintained at [udit-001/india-maps-data](https://github.com/udit-001/india-maps-data). Keep the attribution visible in a public release and verify its current license/data provenance before redistribution.
+- CountriesNow is community-maintained and its location data should be treated as a convenience dataset, not as an official government gazetteer. The adapter uses the India map GeoJSON as its canonical state list, country-filtered `GET /states/q` for other countries (and an India fallback), and documented `POST /state/cities` for city lookup rather than the unfiltered/incorrect routes used by the initial starter.
+- India state options fall back to the same fetched GeoJSON file as the visual map. Review boundary provenance and licensing before a public/commercial launch.
+- City coordinates come from Open-Meteo Geocoding, based on GeoNames data. Add appropriate source attribution before a public launch.
+- If a geocoding result cannot be resolved, the memory still saves and the transition falls back to the India view.
+- Local uploads and JSON persistence are intended for a single-server personal project. Use object storage and a persistent database if/when the atlas needs multi-device administration or production scale.
+- Before exposing the app publicly, add rate limiting, stronger session management, image-size/content validation, HTTPS and secure backups.

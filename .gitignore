@@ -6,6 +6,8 @@ backend/.env
 backend/uploads/*
 !backend/uploads/.gitkeep
 backend/data/india-states.geojson
+backend/data/travel.json
+!backend/data/.gitkeep
 
 # Node
 frontend/node_modules/

@@ -1,5 +1,6 @@
 import json
 import re
+from urllib.parse import urlparse, parse_qs
 import secrets
 import shutil
 from functools import lru_cache
@@ -12,6 +13,7 @@ from app.models.travel import AdminLogin, TravelEntryPayload
 from app.repositories.travel_repository import TravelRepository
 from app.services.location_service import LocationService
 from app.services.map_service import MapService
+from app.services.geocoding_service import GeocodingService
 
 router = APIRouter()
 _sessions: dict[str, datetime] = {}
@@ -32,6 +34,22 @@ def require_admin(authorization: str | None = Header(default=None)):
         _sessions.pop(token, None)
         raise HTTPException(status_code=401, detail="Admin session expired")
     return True
+
+
+def google_drive_image_url(value: str) -> str | None:
+    """Return a Drive thumbnail URL only for a valid Drive file-sharing URL."""
+    try:
+        parsed = urlparse(value.strip())
+        if parsed.scheme != "https" or parsed.hostname not in {"drive.google.com", "www.drive.google.com"}:
+            return None
+        match = re.search(r"/file/d/([A-Za-z0-9_-]{10,})", parsed.path)
+        file_id = match.group(1) if match else parse_qs(parsed.query).get("id", [""])[0]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{10,}", file_id or ""):
+            return None
+        template = get_settings().google_drive_thumbnail_url_template
+        return template.format(file_id=file_id)
+    except Exception:
+        return None
 
 
 def slugify(value: str) -> str:
@@ -111,11 +129,25 @@ async def create_travel_entry(payload: str = Form(...), images: list[UploadFile]
             shutil.copyfileobj(image.file, output)
         photo_items.append({"url": f"/uploads/{filename}", "filename": image.filename})
 
-    slug = slugify(f"{data.city}-{data.state}")
+    for index, link in enumerate(data.photo_links, start=1):
+        preview_url = google_drive_image_url(link)
+        if not preview_url:
+            raise HTTPException(status_code=422, detail=f"Google Drive image link {index} is invalid. Use a Drive file sharing link, not a folder link.")
+        photo_items.append({
+            "url": preview_url,
+            "source_url": link,
+            "source": "google_drive",
+            "filename": f"Google Drive image {index}",
+        })
+
+    slug = slugify(f"{data.city}-{data.state}-{data.country}")
+    coordinates = await GeocodingService().resolve_city(data.country, data.state, data.city)
     entry = {
         "id": uuid.uuid4().hex,
         "slug": slug,
-        **data.model_dump(mode="json"),
+        **data.model_dump(mode="json", exclude={"photo_links"}),
+        "latitude": coordinates["latitude"] if coordinates else None,
+        "longitude": coordinates["longitude"] if coordinates else None,
         "photos": photo_items,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }

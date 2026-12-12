@@ -11,6 +11,8 @@ class TravelEntry(BaseModel):
     visited_on: date
     description: str = ""
     altitude_m: float | None = None
+    latitude: float | None = None
+    longitude: float | None = None
     transport_modes: list[str] = Field(default_factory=list)
     photos: list[dict] = Field(default_factory=list)
 
@@ -23,6 +25,7 @@ class TravelEntryPayload(BaseModel):
     description: str = ""
     altitude_m: float | None = None
     transport_modes: list[str] = Field(default_factory=list)
+    photo_links: list[str] = Field(default_factory=list)
 
 
 class AdminLogin(BaseModel):
