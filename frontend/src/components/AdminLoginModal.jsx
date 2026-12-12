@@ -29,9 +29,9 @@ export default function AdminLoginModal({ open, onClose, onAuthenticated }) {
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="admin-login-modal" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close admin login"><X size={18} /></button>
-        <div className="modal-eyebrow"><span /> PRIVATE ATLAS ACCESS</div>
+        <div className="modal-eyebrow"><span /> PRIME ELSEWORLDS ADMIN</div>
         <h2 id="admin-login-title">Welcome back.</h2>
-        <p>Sign in once to manage memories across your atlas.</p>
+        <p>Sign in to add destinations and manage the travel gallery.</p>
         <form onSubmit={handleSubmit}>
           <label>Admin username
             <input
@@ -52,7 +52,7 @@ export default function AdminLoginModal({ open, onClose, onAuthenticated }) {
           </label>
           {error && <p className="admin-login-modal-error" role="alert">{error}</p>}
           <button type="submit" className="primary-button full-width" disabled={busy}>
-            <LockKeyhole size={15} /> {busy ? 'Checking access…' : 'Unlock the atlas'}
+            <LockKeyhole size={15} /> {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
       </section>

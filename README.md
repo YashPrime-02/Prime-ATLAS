@@ -1,4 +1,4 @@
-# Elsewhere — Personal Travel Atlas
+# Prime ElseWorlds — Personal Travel Atlas
 
 A cinematic personal travel atlas built with React, Tailwind CSS, GSAP, Three.js and FastAPI. It begins without a relational database: visit metadata is persisted in a JSON file and uploaded photos/videos are stored in Google Drive.
 
@@ -39,7 +39,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-Set private `ADMIN_USERNAME` and `ADMIN_PASSWORD` values in `backend/.env` before using the admin modal. To enable direct uploads, enable the Google Drive API, create a Google OAuth web client, and set its client ID as `VITE_GOOGLE_OAUTH_CLIENT_ID` in `frontend/.env.local` (Git-ignored). This browser token flow uses only the client ID; never put the client-secret JSON in frontend code or commit it. Add the local frontend origin (`http://localhost:5173`) and any deployed site origin to the OAuth client's authorized JavaScript origins, and add your account as a test user while the consent screen is in testing. `GOOGLE_DRIVE_FOLDER_ID` defaults to the folder ID provided for this atlas. Uploaded files inherit the folder's sharing permissions; the app does not change file sharing. If gallery viewers cannot access the folder, Drive media will not display to them.
+Set private `ADMIN_USERNAME` and `ADMIN_PASSWORD` values in `backend/.env` before using the admin modal. To enable Drive access, enable the Google Drive API, create a Google OAuth web client, and set its client ID as `VITE_GOOGLE_OAUTH_CLIENT_ID` in `frontend/.env.local` (Git-ignored). This browser token flow uses only the client ID; never put the client-secret JSON in frontend code or commit it. Add the local frontend origin (`http://localhost:5173`) and any deployed site origin to the OAuth client's authorized JavaScript origins, and add your account as a test user while the consent screen is in testing. `GOOGLE_DRIVE_FOLDER_ID` defaults to the folder ID provided for this atlas. Uploaded and attached media files are individually set to “Anyone with the link — Viewer” so visitors can view them; the Drive folder itself is not made public. Do not upload sensitive media.
 
 ### 2. Frontend
 
@@ -68,8 +68,8 @@ Open `http://localhost:5173`.
 - Admin credentials are checked by FastAPI. The browser stores the bearer session in `sessionStorage` for the current tab, validates it when restored, and expires it after eight hours.
 - The shared header provides admin sign-in, the current user, sign-out, and a welcome notification. The `admin` username displays as Yash Mishra.
 - Admin form supports drag-and-drop and file-picker uploads for JPG/JPEG, PNG, WebP, AVIF, GIF, BMP, MP4, and WebM files (up to 25 MB each), plus multiple individual Google Drive image links (one per line).
-- New images and videos upload directly to the configured Google Drive folder using your Google account after you connect it in the upload dialog; existing folder sharing permissions are preserved. City pages also provide an admin-only upload action that attaches media to the existing album without creating another visit.
-- Drive-backed album media is served through an authenticated backend proxy and requires both an admin session and a connected Google account; visitors do not receive private Drive URLs. Drive links are accepted only from `drive.google.com` file URLs. Folder links are not supported as individual photo links.
+- New images and videos upload directly to the configured Google Drive folder using your Google account after you connect it in the upload dialog. City pages provide admin-only actions to upload from a device or choose existing files from Drive and attach them to the album without creating another visit.
+- Upload and attachment actions require an admin session and Google Drive authorization. Each media file attached this way is shared as “Anyone with the link — Viewer” so all site visitors can see it. Drive links in the new-memory form must already be publicly viewable. Drive links are accepted only from `drive.google.com` file URLs; folder links are not supported as individual photo links.
 - Visit records are persisted in `backend/data/travel.json`; new media is stored in Google Drive. Previously uploaded local media remains in `backend/uploads/`.
 - Destination pages group visits by city + state + country and paginate photographs at 12 per page.
 - Destination heroes automatically rotate through Wikimedia Commons photos of curated famous landmarks when available. Artist, license, and source are shown for each image; the album continues to show uploaded/linked memory photos.

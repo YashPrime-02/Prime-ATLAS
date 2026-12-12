@@ -157,7 +157,6 @@ export default function App() {
           element={(
             <PlacePage
               adminSession={adminSession}
-              onAdminLogin={() => setAdminLoginOpen(true)}
               onSessionExpired={onSessionExpired}
               driveAccessToken={driveAccessToken}
               driveTokenExpiresAt={driveTokenExpiresAt}

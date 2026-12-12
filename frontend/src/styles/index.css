@@ -1256,6 +1256,40 @@ body { background-image: radial-gradient(ellipse at 50% -20%, rgba(32, 90, 142, 
   .credits-list { margin-top: 45px; }
   .credits-item { grid-template-columns: 35px minmax(0, 1fr); gap: 8px; }
 }
+.brand-lockup { min-width: 220px; gap: 11px; }
+.brand-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(117, 223, 255, .42);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(28, 57, 82, .72), rgba(9, 23, 39, .9));
+  box-shadow: 0 0 20px rgba(89, 205, 248, .12), inset 0 1px rgba(255,255,255,.08);
+}
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.brand-copy { display: grid; align-content: center; gap: 3px; line-height: 1; }
+.brand-prime { color: #7ddcff; font-size: 7px; font-weight: 700; letter-spacing: 2.4px; }
+.brand-name, .footer-brand-name {
+  color: #eef6ff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.65px;
+  line-height: 1.05;
+}
+.footer-brand-lockup { display: inline-flex; align-items: center; gap: 11px; }
+.footer-brand-lockup .brand-mark { width: 40px; height: 40px; flex-basis: 40px; }
+.footer-brand-name { font-size: 19px; }
+@media (max-width: 700px) {
+  .brand-lockup { min-width: 0; gap: 8px; }
+  .brand-mark { width: 36px; height: 36px; flex-basis: 36px; border-radius: 12px; }
+  .brand-name { font-size: 15px; letter-spacing: -.45px; }
+  .brand-prime { font-size: 6px; letter-spacing: 2px; }
+  .footer-brand-lockup .brand-mark { width: 38px; height: 38px; flex-basis: 38px; }
+}
 .gallery-actions {
   display: flex;
   align-items: center;
@@ -1300,6 +1334,47 @@ body { background-image: radial-gradient(ellipse at 50% -20%, rgba(32, 90, 142, 
 .media-upload-modal .drive-note { display: flex; align-items: center; gap: 6px; margin: 0; color: #899eaf; font-size: 9px; line-height: 1.6; }
 .drive-setup-hint { margin: -10px 0 0; color: #748a9c; font-size: 8px; line-height: 1.65; }
 .media-upload-modal .save-memory-button { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.media-modal-tabs { display: flex; gap: 8px; margin: -7px 0 4px; }
+.media-modal-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  color: #91a69b;
+  border: 1px solid rgba(202, 222, 199, .16);
+  border-radius: 8px;
+  background: rgba(255,255,255,.025);
+  font-size: 9px;
+  cursor: pointer;
+}
+.media-modal-tabs button.active { color: #e6f4e3; border-color: rgba(115, 217, 255, .45); background: rgba(59, 116, 144, .14); }
+.media-modal-tabs button:disabled { opacity: .48; cursor: not-allowed; }
+.drive-browser-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #91a69b; font-size: 9px; }
+.drive-browser-toolbar .drive-connect-button { display: inline-flex; align-items: center; gap: 6px; }
+.drive-file-list { display: grid; max-height: 310px; gap: 7px; padding: 2px; overflow-y: auto; }
+.modal-form .drive-file-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 10px 12px;
+  color: #9edfff;
+  border: 1px solid rgba(151, 196, 224, .13);
+  border-radius: 9px;
+  background: rgba(255,255,255,.025);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.modal-form .drive-file-option:hover:not(.is-attached) { border-color: rgba(115, 217, 255, .42); background: rgba(45, 93, 120, .13); }
+.modal-form .drive-file-option.is-attached { color: #758b80; cursor: default; }
+.modal-form .drive-file-option input[type=checkbox] { width: 16px; height: 16px; flex: 0 0 16px; margin: 0; accent-color: #67cdec; }
+.drive-file-detail { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.drive-file-detail strong { overflow: hidden; color: #dce9e5; font-size: 10px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.drive-file-detail small, .drive-file-attached-label { color: #7f9589; font-size: 7px; letter-spacing: .6px; }
+.drive-file-attached-label { flex: 0 0 auto; color: #8bc69a; }
+.drive-browser-empty { display: flex; min-height: 125px; align-items: center; justify-content: center; gap: 10px; color: #8da296; font-size: 10px; line-height: 1.6; text-align: center; }
 @media (max-width: 700px) {
   .gallery-heading { align-items: flex-start; }
   .gallery-actions { justify-content: flex-start; }

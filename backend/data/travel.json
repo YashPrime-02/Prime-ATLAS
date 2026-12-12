@@ -26,6 +26,15 @@
         "media_type": "image",
         "mime_type": "image/png",
         "drive_file_id": "1L_YgcSAY8arUpb7mXU05_m19ak-Qi8cd"
+      },
+      {
+        "url": "https://drive.google.com/thumbnail?id=1g7janp9LPtl1AnByDR6hMhdz30vIdBgd&sz=w1600",
+        "source_url": "https://drive.google.com/file/d/1g7janp9LPtl1AnByDR6hMhdz30vIdBgd/view?usp=drivesdk",
+        "source": "google_drive",
+        "filename": "Screenshot (28).png",
+        "media_type": "image",
+        "mime_type": "image/png",
+        "drive_file_id": "1g7janp9LPtl1AnByDR6hMhdz30vIdBgd"
       }
     ],
     "created_at": "2026-12-12T09:32:05.971972+00:00"

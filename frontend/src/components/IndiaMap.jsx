@@ -235,7 +235,7 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
   }, [transitionDestination, onOpenDestination])
 
   if (!geojson && !error) return <div className="map-loading"><AtlasLoader label="Drawing the atlas" /></div>
-  if (error) return <div className="map-error"><strong>The map could not load.</strong><span>{error}</span><small>Check the backend and INDIA_GEOJSON_URL setting.</small></div>
+  if (error) return <div className="map-error"><strong>We couldn’t load the map.</strong><span>{error}</span><small>Check your connection and refresh the page.</small></div>
 
   return (
     <>
@@ -243,37 +243,37 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
       <div className="map-ambient map-ambient-one" />
       <div className="map-ambient map-ambient-two" />
       <div className="india-leaflet" ref={mapContainerRef} role="application" aria-label="Interactive 3D map of India with visited states highlighted" />
-      <div className="map-caption map-caption-top"><span className="caption-dot" /> YOUR INDIA, IN RELIEF</div>
-      <div className="map-coverage-card" aria-label={`${stateCoverage.percent}% of Indian states and union territories covered`}>
-        <span>INDIA EXPLORED</span>
+      <div className="map-caption map-caption-top"><span className="caption-dot" /> YOUR JOURNEY THROUGH INDIA</div>
+      <div className="map-coverage-card" aria-label={`${stateCoverage.percent}% of Indian states and union territories visited`}>
+        <span>INDIA VISITED</span>
         <strong>{stateCoverage.percent}%</strong>
-        <small>{stateCoverage.covered} / {stateCoverage.total} STATES + UTs</small>
+        <small>{stateCoverage.covered} / {stateCoverage.total} STATES &amp; UTs</small>
         <div className="map-coverage-track"><i style={{ width: `${stateCoverage.percent}%` }} /></div>
       </div>
       <div className="map-caption map-caption-bottom">
         <span className="map-key-item"><i className="map-key-visited" /> VISITED</span>
-        <span className="map-key-item"><i className="map-key-unvisited" /> TO EXPLORE</span>
-        <span className="map-key-item"><i className="map-key-city" /> CITY PIN</span>
-        <span>{stateCoverage.covered} STATES + UTs COVERED</span>
+        <span className="map-key-item"><i className="map-key-unvisited" /> NOT VISITED</span>
+        <span className="map-key-item"><i className="map-key-city" /> CITY MARKER</span>
+        <span>{stateCoverage.covered} STATES &amp; UTs VISITED</span>
       </div>
       {hovered && (
         <div className="map-tooltip" style={{ left: Math.min(window.innerWidth - 270, Math.max(16, hovered.x + 18)), top: Math.max(16, hovered.y - 18) }}>
-          <span className="tooltip-kicker">{hovered.city ? 'DESTINATION PINNED' : hovered.visits.length ? 'YOUR FOOTPRINT' : 'NOT EXPLORED YET'}</span>
+          <span className="tooltip-kicker">{hovered.city ? 'CITY MEMORY' : hovered.visits.length ? 'STATE VISITED' : 'NOT VISITED YET'}</span>
           <strong>{hovered.city || hovered.name}</strong>
           {hovered.city
-            ? <p>{hovered.name} · {hovered.visits[0].photos?.length || 0} photographs</p>
-            : <p>{hovered.cities.length} {hovered.cities.length === 1 ? 'city' : 'cities'} covered{hovered.cities.length ? ` · ${hovered.cities.join(' · ')}` : ''}</p>}
+            ? <p>{hovered.name} · {hovered.visits[0].photos?.length || 0} {hovered.visits[0].photos?.length === 1 ? 'memory' : 'memories'} saved</p>
+            : <p>{hovered.cities.length} {hovered.cities.length === 1 ? 'destination' : 'destinations'} visited{hovered.cities.length ? ` · ${hovered.cities.join(' · ')}` : ''}</p>}
         </div>
       )}
       {selectedRegion && (
         <div className="map-city-picker" role="dialog" aria-label={`Choose a destination in ${selectedRegion.name}`}>
           <button type="button" className="city-picker-close" onClick={() => setSelectedRegion(null)} aria-label="Close city list">×</button>
-          <span className="city-picker-kicker">{selectedRegion.destinations.length} CITIES COVERED IN</span>
+          <span className="city-picker-kicker">{selectedRegion.destinations.length} {selectedRegion.destinations.length === 1 ? 'DESTINATION' : 'DESTINATIONS'} IN</span>
           <strong className="city-picker-state">{selectedRegion.name}</strong>
           <div className="city-picker-list">
             {selectedRegion.destinations.map((destination) => (
               <button type="button" key={destination.slug} onClick={() => startDestinationTransition(destination)}>
-                <span><b>{destination.city}</b><small>{destination.photos?.length || 0} photographs</small></span>
+                <span><b>{destination.city}</b><small>{destination.photos?.length || 0} {(destination.photos?.length || 0) === 1 ? 'memory' : 'memories'}</small></span>
                 <span className="city-picker-arrow">↗</span>
               </button>
             ))}
@@ -291,7 +291,7 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
           } : null}
           animateFocus={transitionDestination.latitude != null && transitionDestination.longitude != null}
         />
-        <div className="earth-zoom-label"><span>DESTINATION LOCKED</span><strong>{transitionDestination.city}</strong><small>{transitionDestination.state} · INDIA</small></div>
+        <div className="earth-zoom-label"><span>NEXT STOP</span><strong>{transitionDestination.city}</strong><small>{transitionDestination.state} · INDIA</small></div>
       </div>
     )}
     </>

@@ -86,7 +86,7 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
     <main id="top">
       <section className="hero-section">
         <div className="hero-content">
-          <div className="hero-kicker"><span className="kicker-line" /> A PERSONAL TRAVEL ATLAS <span className="kicker-year">EST. 2026</span></div>
+          <div className="hero-kicker"><span className="kicker-line" /> A PERSONAL ATLAS OF INDIA <span className="kicker-year">EST. 2026</span></div>
           <h1 className="hero-title">The world is wide.<br /><em>My map is</em> <span>personal.</span></h1>
           <p className="hero-copy">A living collection of places I've wandered, roads I've taken, and moments I want to keep close.</p>
           <div className="hero-actions">
@@ -107,8 +107,8 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
 
       <section className="atlas-section" id="atlas">
         <div className="section-heading">
-          <div><div className="section-eyebrow">THE FOOTPRINT</div><h2>India, <em>in chapters.</em></h2></div>
-          <p>Every coloured region holds a story.<br />Start anywhere; the map remembers.</p>
+          <div><div className="section-eyebrow">THE JOURNEY SO FAR</div><h2>India, <em>in chapters.</em></h2></div>
+          <p>Every highlighted region holds a memory.<br />Choose a place to explore its story.</p>
         </div>
         <div className="atlas-layout">
           <div className="map-column">
@@ -116,16 +116,16 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
           </div>
           <aside className="atlas-aside">
             <div className="aside-index">A / 001</div>
-            <div className="aside-copy">“Not all those who wander are lost.”</div>
+            <div className="aside-copy">Every journey leaves a mark.</div>
             <div className="aside-rule" />
             <div className="stat-list">
-              <div className="stat-item"><span>PLACES PINNED</span><strong>{destinations.length.toString().padStart(2, '0')}</strong></div>
-              <div className="stat-item"><span>STATES EXPLORED</span><strong>{visitedStates.toString().padStart(2, '0')}</strong></div>
-              <div className="stat-item"><span>PHOTOGRAPHS KEPT</span><strong>{totalPhotos.toString().padStart(2, '0')}</strong></div>
+              <div className="stat-item"><span>DESTINATIONS VISITED</span><strong>{destinations.length.toString().padStart(2, '0')}</strong></div>
+              <div className="stat-item"><span>STATES VISITED</span><strong>{visitedStates.toString().padStart(2, '0')}</strong></div>
+              <div className="stat-item"><span>MEMORIES SAVED</span><strong>{totalPhotos.toString().padStart(2, '0')}</strong></div>
             </div>
-            {error && <div className="inline-error">Can't reach the API: {error}</div>}
-            <button className="aside-add" onClick={onAddMemory}><span>+</span> Pin a new memory <ArrowUpRight size={14} /></button>
-            <div className="map-legend"><span className="legend-swatch visited" /> Places visited <span className="legend-swatch empty" /> Yet to be explored</div>
+            {error && <div className="inline-error">The atlas couldn't load: {error}</div>}
+            <button className="aside-add" onClick={onAddMemory}><span>+</span> Add a travel memory <ArrowUpRight size={14} /></button>
+            <div className="map-legend"><span className="legend-swatch visited" /> Visited <span className="legend-swatch empty" /> Not visited yet</div>
           </aside>
         </div>
       </section>
@@ -133,7 +133,7 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
       <section className="destinations-section" id="journey-notes">
         <div className="section-heading destinations-heading">
           <div><div className="section-eyebrow">THE JOURNAL</div><h2>Little places, <em>long stories.</em></h2></div>
-          <span className="destination-count">{destinations.length.toString().padStart(2, '0')} DESTINATIONS</span>
+          <span className="destination-count">{destinations.length.toString().padStart(2, '0')} PLACES VISITED</span>
         </div>
         {destinations.length ? (
           <div className="destination-strip">
@@ -161,7 +161,7 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
             ))}
           </div>
         ) : (
-          <div className="empty-journal"><Camera size={22} /><div><strong>Your first chapter is waiting.</strong><p>Add a place you've visited and it'll appear here.</p></div><button onClick={onAddMemory}>Add first memory <ArrowUpRight size={14} /></button></div>
+          <div className="empty-journal"><Camera size={22} /><div><strong>Your map is ready to begin.</strong><p>Save a place you’ve visited and its story will appear here.</p></div><button onClick={onAddMemory}>Add your first memory <ArrowUpRight size={14} /></button></div>
         )}
         {deleteError && <p className="destination-delete-error" role="alert">{deleteError}</p>}
       </section>

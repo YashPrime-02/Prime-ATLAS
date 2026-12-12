@@ -294,14 +294,14 @@ export default function AddMemoryModal({
       <section className="memory-modal" role="dialog" aria-modal="true" aria-labelledby="memory-title">
         <button className="modal-close" onClick={closeModal} aria-label="Close"><X size={18} /></button>
         <div className="modal-shell-heading">
-          <div className="modal-eyebrow"><span /> PRIVATE ATLAS ACCESS</div>
-          <h2 id="memory-title">{hasAdminAccess ? 'Add a new memory.' : 'Unlock your atlas.'}</h2>
-          <p className="modal-intro">{hasAdminAccess ? 'Give this place its coordinates in your story.' : 'A private space for the places that changed your perspective.'}</p>
+          <div className="modal-eyebrow"><span /> ADMIN ACCESS</div>
+          <h2 id="memory-title">{hasAdminAccess ? 'Add a new memory.' : 'Sign in to add a memory.'}</h2>
+          <p className="modal-intro">{hasAdminAccess ? 'Add a place, date, and details you want to remember.' : 'Sign in to add a destination to Prime ElseWorlds.'}</p>
         </div>
 
         {!hasAdminAccess ? (
           <div className="memory-login-required">
-            <p>Admin access is required to add or edit memories.</p>
+            <p>Sign in as an admin to add or edit travel memories.</p>
             <button type="button" className="primary-button full-width" onClick={onRequestAdminLogin}>Sign in from the header <ArrowRight size={15} /></button>
           </div>
         ) : (
@@ -330,13 +330,13 @@ export default function AddMemoryModal({
                   onChange={(e) => update('city', e.target.value)}
                   required
                   disabled={!form.state || locationState.cities === 'loading'}
-                  placeholder={locationState.cities === 'loading' ? `Finding places in ${form.state}…` : 'Type a city, district or region'}
+                  placeholder={locationState.cities === 'loading' ? `Finding destinations in ${form.state}…` : 'Enter a city or destination'}
                   autoComplete="off"
                 />
                 <datalist id="atlas-city-suggestions">
                   {suggestedCities.map((item) => <option key={item} value={item} />)}
                 </datalist>
-                {locationState.cities === 'loading' && <small className="field-hint">Finding cities in {form.state}…</small>}
+                {locationState.cities === 'loading' && <small className="field-hint">Finding destinations in {form.state}…</small>}
                 {locationError.cities && <small className="field-error">{locationError.cities} <button type="button" onClick={retryCities}>Retry</button></small>}
                 {form.state && locationState.cities !== 'loading' && <small className="field-hint">Suggestions are optional. You can enter any destination, including Coorg.</small>}
               </label>
@@ -399,10 +399,10 @@ export default function AddMemoryModal({
 
             <label className="drive-links-field"><span><Link2 size={13} /> GOOGLE DRIVE IMAGE LINKS</span><textarea rows={3} value={driveLinks} onChange={(e) => setDriveLinks(e.target.value)} placeholder={'Paste individual Google Drive image links, one per line'} /></label>
             {drivePreviews.length > 0 && <div className="drive-preview-grid">{drivePreviews.map((item, index) => <div className="drive-preview" key={`${item.url}-${index}`}>{item.preview ? <img src={item.preview} alt={`Drive image ${index + 1}`} /> : <div className="drive-preview-invalid"><Link2 size={16} /></div>}<span>{item.preview ? `DRIVE IMAGE ${String(index + 1).padStart(2, '0')}` : 'INVALID LINK'}</span></div>)}</div>}
-            <p className="drive-note">Uploaded media is saved to the configured Drive folder and inherits its sharing settings. Google access is requested only when you connect; the short-lived token stays in memory and is not saved. Individual Drive image links can still be pasted above.</p>
+            <p className="drive-note">Uploads go to the configured Drive folder and are set to “Anyone with the link — Viewer” so visitors can see them. Google access is requested only when you connect; the short-lived token stays in memory and is not saved. Pasted Drive links must already be publicly viewable.</p>
             <p className="drive-setup-hint">{googleDriveSetupHint()}</p>
 
-            <button className="primary-button full-width save-memory-button" disabled={busy || !form.country || !form.state || !form.city}>{busy ? 'Saving your memory…' : <><MapPin size={16} /> Pin this place <ArrowRight size={15} /></>}</button>
+            <button className="primary-button full-width save-memory-button" disabled={busy || !form.country || !form.state || !form.city}>{busy ? 'Saving your memory…' : <><MapPin size={16} /> Save this memory <ArrowRight size={15} /></>}</button>
           </form>
         )}
         {error && <p className="form-error" role="alert">{error}</p>}

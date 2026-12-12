@@ -86,11 +86,11 @@ function PhotoCard({
           <div className="photo-placeholder private-media-placeholder">
             {driveLoading ? <span className="media-loading-spinner" /> : photo.media_type === 'video' ? <Video size={28} /> : <LockKeyhole size={24} />}
             <span>{driveLoading
-              ? 'LOADING PRIVATE MEDIA'
+              ? 'LOADING MEDIA'
               : !adminSession?.token
-                ? 'ADMIN SIGN-IN REQUIRED'
+                ? 'MEDIA PREVIEW UNAVAILABLE'
                 : !driveAccessToken || driveTokenExpiresAt <= Date.now()
-                  ? 'CONNECT GOOGLE DRIVE'
+                  ? 'MEDIA PREVIEW UNAVAILABLE'
                   : driveError || (photo.drive_file_id ? 'MEDIA PREVIEW UNAVAILABLE' : 'DRIVE FILE ID UNAVAILABLE')}</span>
           </div>
         ) : <div className="photo-placeholder"><Mountain size={28} /><span>MEDIA PREVIEW</span></div>}
@@ -112,7 +112,6 @@ function PhotoCard({
 
 export default function PlacePage({
   adminSession,
-  onAdminLogin,
   onSessionExpired,
   driveAccessToken,
   driveTokenExpiresAt,
@@ -160,7 +159,7 @@ export default function PlacePage({
   const driveConnected = Boolean(driveAccessToken) && driveTokenExpiresAt > Date.now()
 
   if (!destination && !error) return <div className="place-loading"><AtlasLoader label="Finding this place" /></div>
-  if (error) return <main className="place-error"><h1>We couldn't find this chapter.</h1><p>{error}</p><Link to="/" className="text-button"><ArrowLeft size={15} /> Back to the atlas</Link></main>
+  if (error) return <main className="place-error"><h1>We couldn't find this destination.</h1><p>{error}</p><Link to="/" className="text-button"><ArrowLeft size={15} /> Back to the atlas</Link></main>
 
   return (
     <main className="place-page" id="top">
@@ -168,11 +167,11 @@ export default function PlacePage({
         <RelatedCitySlideshow destination={destination} />
         <Link to="/" className="back-link"><ArrowLeft size={15} /> Back to the atlas</Link>
         <div className="place-heading">
-          <div className="section-eyebrow">A CHAPTER FROM YOUR JOURNEY</div>
+          <div className="section-eyebrow">A PLACE IN YOUR STORY</div>
           <h1>{destination.city}<span>.</span></h1>
           <p className="place-subtitle">{destination.state}, {destination.country}</p>
           <div className="place-metadata">
-            <span><Camera size={14} /> {destination.photo_count} frames</span>
+            <span><Camera size={14} /> {destination.photo_count} {destination.photo_count === 1 ? 'memory' : 'memories'}</span>
             <span><CalendarDays size={14} /> {destination.visit_count} {destination.visit_count === 1 ? 'visit' : 'visits'}</span>
             <span><MapPinIcon /> {destination.country.toUpperCase()}</span>
             {destination.latitude != null && destination.longitude != null && <span><Compass size={13} /> {Math.abs(destination.latitude).toFixed(2)}° {destination.latitude >= 0 ? 'N' : 'S'} · {Math.abs(destination.longitude).toFixed(2)}° {destination.longitude >= 0 ? 'E' : 'W'}</span>}
@@ -183,9 +182,9 @@ export default function PlacePage({
 
       <section className="gallery-section">
         <div className="gallery-heading">
-          <div><div className="section-eyebrow">THE PHOTO ALBUM</div><h2>Collected <em>moments.</em></h2></div>
+          <div><div className="section-eyebrow">YOUR MEMORIES</div><h2>Collected <em>moments.</em></h2></div>
           <div className="gallery-actions">
-            <span>SHOWING {visiblePhotos.length} OF {photos.length}</span>
+            <span>{visiblePhotos.length} OF {photos.length} MEMORIES</span>
             {adminSession?.token ? (
               <>
                 <button className="gallery-action-button" type="button" onClick={connectDrive} disabled={!googleOAuthConfigured || !googleOAuthReady}>
@@ -195,8 +194,6 @@ export default function PlacePage({
                   <Upload size={13} /> UPLOAD MEDIA
                 </button>
               </>
-            ) : photos.some((photo) => photo.source === 'google_drive') ? (
-              <button className="gallery-action-button" type="button" onClick={onAdminLogin}>ADMIN SIGN-IN TO VIEW PRIVATE MEDIA</button>
             ) : null}
           </div>
         </div>
@@ -225,7 +222,7 @@ export default function PlacePage({
             {pageCount > 1 && <div className="pagination"><span>PAGE {String(page).padStart(2, '0')} / {String(pageCount).padStart(2, '0')}</span><div>{pagination.map((number) => <button key={number} className={page === number ? 'active' : ''} onClick={() => { setPage(number); window.scrollTo({ top: 500, behavior: 'smooth' }) }}>{String(number).padStart(2, '0')}</button>)}</div><button className="next-page" disabled={page === pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>NEXT <ArrowUpRight size={14} /></button></div>}
           </>
         ) : (
-          <div className="gallery-empty"><Camera size={25} /><strong>No photographs have been added yet.</strong><p>{adminSession?.token ? 'Use Upload media to add photos or videos to this city album.' : 'Photos and videos will appear here when added to this city album.'}</p></div>
+          <div className="gallery-empty"><Camera size={25} /><strong>No memories here yet.</strong><p>{adminSession?.token ? 'Use Upload media to add photos or videos to this album.' : 'Photos and videos from this destination will appear here.'}</p></div>
         )}
       </section>
       <UploadMemoryMediaModal
@@ -239,6 +236,7 @@ export default function PlacePage({
         googleOAuthError={googleOAuthError}
         onConnectGoogleDrive={onConnectGoogleDrive}
         onSessionExpired={onSessionExpired}
+        onDriveTokenExpired={onDriveTokenExpired}
         onClose={() => setUploadOpen(false)}
         onUploaded={(updatedDestination) => {
           setDestination(updatedDestination)

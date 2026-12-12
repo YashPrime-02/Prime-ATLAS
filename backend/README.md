@@ -16,4 +16,4 @@ Create a local `.env` file with your private admin credentials and the required 
 
 The first map request downloads the India state GeoJSON from `INDIA_GEOJSON_URL` and caches it at `MAP_CACHE_FILE`. Location dropdown requests are proxied through FastAPI; the React application does not call the external provider directly.
 
-Travel metadata is stored in `data/travel.json`. Uploaded images and videos are saved to the configured Google Drive folder through a short-lived user OAuth access token; existing local uploads remain available under `uploads/`.
+Travel metadata is stored in `data/travel.json`. Admins use a short-lived user OAuth access token to upload or attach media from the configured Google Drive folder. Each uploaded or attached file is individually shared as “Anyone with the link — Viewer” so site visitors can view it; the folder itself stays private. Do not upload sensitive media. Existing local uploads remain available under `uploads/`.
