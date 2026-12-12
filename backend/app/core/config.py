@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     india_geojson_url: str
     geocoding_api_url: str = "https://geocoding-api.open-meteo.com/v1/search"
     google_drive_thumbnail_url_template: str = "https://drive.google.com/thumbnail?id={file_id}&sz=w1600"
+    google_drive_folder_id: str = "1TJR17pzgy_rwSaydj-Jst1TfgGoJrKCi"
     admin_username: str
     admin_password: str
     cors_origins: str

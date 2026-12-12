@@ -1,6 +1,6 @@
 # Elsewhere — Personal Travel Atlas
 
-A cinematic personal travel atlas built with React, Tailwind CSS, GSAP, Three.js and FastAPI. It begins without a relational database: visit metadata is persisted in a JSON file and uploaded photos are stored locally.
+A cinematic personal travel atlas built with React, Tailwind CSS, GSAP, Three.js and FastAPI. It begins without a relational database: visit metadata is persisted in a JSON file and uploaded photos/videos are stored in Google Drive.
 
 ## Project structure
 
@@ -14,7 +14,7 @@ travel-atlas-starter/
 │   │   ├── repositories/    # JSON persistence
 │   │   └── services/        # Location provider + map boundary proxy
 │   ├── data/                # JSON store + cached GeoJSON (created at runtime)
-│   └── uploads/             # Uploaded photos (created at runtime)
+│   └── uploads/             # Legacy local photo uploads (created at runtime)
 └── frontend/
     └── src/
         ├── components/      # Header, 3D globe, extruded map, modal, loader
@@ -39,7 +39,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-Set private `ADMIN_USERNAME` and `ADMIN_PASSWORD` values in `backend/.env` before using the admin modal. `GEOCODING_API_URL` and `GOOGLE_DRIVE_THUMBNAIL_URL_TEMPLATE` have built-in defaults and can be overridden there.
+Set private `ADMIN_USERNAME` and `ADMIN_PASSWORD` values in `backend/.env` before using the admin modal. To enable direct uploads, enable the Google Drive API, create a Google OAuth web client, and set its client ID as `VITE_GOOGLE_OAUTH_CLIENT_ID` in `frontend/.env.local` (Git-ignored). This browser token flow uses only the client ID; never put the client-secret JSON in frontend code or commit it. Add the local frontend origin (`http://localhost:5173`) and any deployed site origin to the OAuth client's authorized JavaScript origins, and add your account as a test user while the consent screen is in testing. `GOOGLE_DRIVE_FOLDER_ID` defaults to the folder ID provided for this atlas. Uploaded files inherit the folder's sharing permissions; the app does not change file sharing. If gallery viewers cannot access the folder, Drive media will not display to them.
 
 ### 2. Frontend
 
@@ -67,9 +67,10 @@ Open `http://localhost:5173`.
 - Location responses are normalized, deduplicated and cached in-process for 12 hours. A failed request can use the last successful in-process response.
 - Admin credentials are checked by FastAPI. The browser stores the bearer session in `sessionStorage` for the current tab, validates it when restored, and expires it after eight hours.
 - The shared header provides admin sign-in, the current user, sign-out, and a welcome notification. The `admin` username displays as Yash Mishra.
-- Admin form supports date, altitude, transport modes, local multi-file uploads, and multiple Google Drive file-sharing links (one per line).
-- Drive links are accepted only from `drive.google.com` file URLs. The Drive file must be shared as **Anyone with the link — Viewer** for its thumbnail to be visible. Folder links are not supported.
-- Visit records are persisted in `backend/data/travel.json`; local photos are stored in `backend/uploads/`.
+- Admin form supports drag-and-drop and file-picker uploads for JPG/JPEG, PNG, WebP, AVIF, GIF, BMP, MP4, and WebM files (up to 25 MB each), plus multiple individual Google Drive image links (one per line).
+- New images and videos upload directly to the configured Google Drive folder using your Google account after you connect it in the upload dialog; existing folder sharing permissions are preserved. City pages also provide an admin-only upload action that attaches media to the existing album without creating another visit.
+- Drive-backed album media is served through an authenticated backend proxy and requires both an admin session and a connected Google account; visitors do not receive private Drive URLs. Drive links are accepted only from `drive.google.com` file URLs. Folder links are not supported as individual photo links.
+- Visit records are persisted in `backend/data/travel.json`; new media is stored in Google Drive. Previously uploaded local media remains in `backend/uploads/`.
 - Destination pages group visits by city + state + country and paginate photographs at 12 per page.
 - Destination heroes automatically rotate through Wikimedia Commons photos of curated famous landmarks when available. Artist, license, and source are shown for each image; the album continues to show uploaded/linked memory photos.
 - The footer's **Sources & copyrights** page lists the external imagery, data, and service providers used by the atlas.
@@ -84,10 +85,11 @@ Configure these backend settings in `backend/.env`:
 - `ADMIN_USERNAME`
 - `ADMIN_PASSWORD`
 - `CORS_ORIGINS`
+- `GOOGLE_DRIVE_FOLDER_ID` (defaults to the folder ID provided for this atlas)
 
 `GEOCODING_API_URL` defaults to `https://geocoding-api.open-meteo.com/v1/search`. `GOOGLE_DRIVE_THUMBNAIL_URL_TEMPLATE` defaults to `https://drive.google.com/thumbnail?id={file_id}&sz=w1600`.
 
-The frontend needs `VITE_API_BASE_URL` and `VITE_ASSET_BASE_URL`, plus `VITE_GOOGLE_DRIVE_THUMBNAIL_URL_TEMPLATE` for Drive link previews.
+The frontend needs `VITE_API_BASE_URL` and `VITE_ASSET_BASE_URL`, `VITE_GOOGLE_OAUTH_CLIENT_ID` for direct Drive uploads, and `VITE_GOOGLE_DRIVE_THUMBNAIL_URL_TEMPLATE` for Drive link previews.
 
 ## API contract
 
@@ -100,7 +102,7 @@ The frontend needs `VITE_API_BASE_URL` and `VITE_ASSET_BASE_URL`, plus `VITE_GOO
 - `GET /api/v1/map/india-states`
 - `POST /api/v1/admin/login`
 - `GET /api/v1/admin/session` (bearer token required)
-- `POST /api/v1/admin/travel` (multipart form with `payload` JSON, repeated `images` files, and `photo_links` inside the JSON payload; bearer token required)
+- `POST /api/v1/admin/travel` (multipart form with `payload` JSON, repeated `images` files, and `drive_access_token` when uploading media; bearer token required)
 - `GET /api/v1/admin/travel/{slug}/visits` (bearer token required)
 - `DELETE /api/v1/admin/travel/{slug}/visits/{entry_id}` (bearer token required)
 - `DELETE /api/v1/admin/travel/{slug}` (bearer token required)
@@ -111,5 +113,6 @@ The frontend needs `VITE_API_BASE_URL` and `VITE_ASSET_BASE_URL`, plus `VITE_GOO
 - India state options fall back to the same fetched GeoJSON file as the visual map. Review boundary provenance and licensing before a public/commercial launch.
 - City coordinates come from Open-Meteo Geocoding, based on GeoNames data. Add appropriate source attribution before a public launch.
 - If a geocoding result cannot be resolved, the memory still saves and the transition falls back to the India view.
-- Local uploads and JSON persistence are intended for a single-server personal project. Use object storage and a persistent database if/when the atlas needs multi-device administration or production scale.
+- Google Drive OAuth uses the `drive` scope and a short-lived access token held in browser memory only. A publicly deployed OAuth app may need Google verification for this restricted scope. Uploads are limited to 25 MB per file; supported types are JPG/JPEG, PNG, WebP, AVIF, GIF, BMP, MP4, and WebM.
+- JSON persistence is intended for a single-server personal project. Use a persistent database if/when the atlas needs multi-device administration or production scale.
 - Before exposing the app publicly, add rate limiting, stronger session management, image-size/content validation, HTTPS and secure backups.

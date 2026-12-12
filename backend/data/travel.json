@@ -1,27 +1,5 @@
 [
   {
-    "id": "b1793fabd1cc4d2b9fa4047fe361356f",
-    "slug": "mumbai-maharashtra-india",
-    "country": "India",
-    "state": "Maharashtra",
-    "city": "Mumbai",
-    "visited_on": "2024-02-02",
-    "description": "",
-    "altitude_m": null,
-    "transport_modes": [
-      "Flight"
-    ],
-    "latitude": 19.07283,
-    "longitude": 72.88261,
-    "photos": [
-      {
-        "url": "/uploads/c172042052f645c6b618ef1071c0745b.jpg",
-        "filename": "witcher.jpg"
-      }
-    ],
-    "created_at": "2026-12-12T09:27:07.041265+00:00"
-  },
-  {
     "id": "08823efb0b5f4e81a455c80ff917ff23",
     "slug": "lucknow-uttar-pradesh-india",
     "country": "India",
@@ -39,6 +17,15 @@
       {
         "url": "/uploads/e03ff072dad34b51b398b0deb8c08ec0.png",
         "filename": "Screenshot (31).png"
+      },
+      {
+        "url": "https://drive.google.com/thumbnail?id=1L_YgcSAY8arUpb7mXU05_m19ak-Qi8cd&sz=w1600",
+        "source_url": "https://drive.google.com/file/d/1L_YgcSAY8arUpb7mXU05_m19ak-Qi8cd/view?usp=drivesdk",
+        "source": "google_drive",
+        "filename": "Screenshot 2026-04-24 115240.png",
+        "media_type": "image",
+        "mime_type": "image/png",
+        "drive_file_id": "1L_YgcSAY8arUpb7mXU05_m19ak-Qi8cd"
       }
     ],
     "created_at": "2026-12-12T09:32:05.971972+00:00"
@@ -57,7 +44,17 @@
     ],
     "latitude": 12.42602,
     "longitude": 75.7382,
-    "photos": [],
+    "photos": [
+      {
+        "url": "https://drive.google.com/thumbnail?id=1nlVI-O4iv0Ycnj95Hayvu1NHqOy35cW9&sz=w1600",
+        "source_url": "https://drive.google.com/file/d/1nlVI-O4iv0Ycnj95Hayvu1NHqOy35cW9/view?usp=drivesdk",
+        "source": "google_drive",
+        "filename": "Screenshot (27).png",
+        "media_type": "image",
+        "mime_type": "image/png",
+        "drive_file_id": "1nlVI-O4iv0Ycnj95Hayvu1NHqOy35cW9"
+      }
+    ],
     "created_at": "2026-12-12T09:47:16.639064+00:00"
   }
 ]

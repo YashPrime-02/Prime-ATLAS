@@ -25,6 +25,17 @@ class TravelRepository:
             self.path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
         return entry
 
+    def append_photos_to_destination(self, slug: str, photos: list[dict[str, Any]]) -> dict[str, Any] | None:
+        with self._lock:
+            items = json.loads(self.path.read_text(encoding="utf-8"))
+            matches = [item for item in items if item.get("slug") == slug]
+            if not matches:
+                return None
+            entry = max(matches, key=lambda item: item.get("visited_on", ""))
+            entry.setdefault("photos", []).extend(photos)
+            self.path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+        return entry
+
     def list_destination_visits(self, slug: str) -> list[dict[str, Any]]:
         entries = [item for item in self.list_entries() if item.get("slug") == slug and item.get("id")]
         entries.sort(key=lambda item: item.get("visited_on", ""), reverse=True)

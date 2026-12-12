@@ -67,7 +67,7 @@ export default function CreditsPage() {
           </li>
         ))}
       </ol>
-      <p className="credits-rights-note">Copyright and licenses remain with each creator and data provider. Personal travel photographs belong to their respective owners; user-submitted Google Drive files remain in the uploader's Drive.</p>
+      <p className="credits-rights-note">Copyright and licenses remain with each creator and data provider. Personal travel photographs belong to their respective owners; uploaded media is stored in the configured Google Drive folder and follows that folder's sharing policy.</p>
     </main>
   )
 }

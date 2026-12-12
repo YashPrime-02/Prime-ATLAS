@@ -108,6 +108,7 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
     const map = L.map(container, {
       center: [22.8, 79],
       zoom: 4,
+      zoomSnap: 0.25,
       maxZoom: 12,
       zoomControl: false,
       scrollWheelZoom: false,
@@ -180,7 +181,7 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
       const bounds = stateLayer.getBounds()
       if (bounds.isValid()) {
         map.fitBounds(bounds, { padding: [16, 16], maxZoom: 6.25 })
-        map.setZoom(Math.min(map.getZoom() + 0.5, 6.25))
+        map.setZoom(Math.min(map.getZoom() + 0.25, 6.25), { animate: false })
         initialBoundsSetRef.current = true
       }
     }

@@ -4,6 +4,8 @@ import {
   MapPin, Mountain, TrainFront, X,
 } from 'lucide-react'
 import { api } from '../services/api'
+import { isVideoFile, MAX_MEDIA_SIZE_BYTES, SUPPORTED_MEDIA_FILE } from '../services/media'
+import { googleDriveAuthorizationError, googleDriveSetupHint } from '../services/googleDriveAuth'
 
 const localDate = () => {
   const now = new Date()
@@ -13,6 +15,7 @@ const localDate = () => {
 
 const clean = (value = '') => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
 const DRIVE_THUMBNAIL_TEMPLATE = import.meta.env.VITE_GOOGLE_DRIVE_THUMBNAIL_URL_TEMPLATE || ''
+
 const drivePreview = (value) => {
   try {
     const url = new URL(value.trim())
@@ -38,6 +41,11 @@ export default function AddMemoryModal({
   adminSession,
   onRequestAdminLogin,
   onSessionExpired,
+  googleOAuthReady,
+  googleOAuthConfigured,
+  driveAccessToken,
+  driveTokenExpiresAt,
+  onConnectGoogleDrive,
 }) {
   const [token, setToken] = useState(adminSession?.token || '')
   const [form, setForm] = useState(emptyForm)
@@ -46,8 +54,9 @@ export default function AddMemoryModal({
   const [cities, setCities] = useState([])
   const [locationState, setLocationState] = useState({ countries: 'idle', states: 'idle', cities: 'idle' })
   const [locationError, setLocationError] = useState({ countries: '', states: '', cities: '' })
-  const [images, setImages] = useState([])
-  const [imagePreviews, setImagePreviews] = useState([])
+  const [mediaFiles, setMediaFiles] = useState([])
+  const [mediaPreviews, setMediaPreviews] = useState([])
+  const [isDragging, setIsDragging] = useState(false)
   const [driveLinks, setDriveLinks] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -65,7 +74,7 @@ export default function AddMemoryModal({
     if (!open) return undefined
     setToken(adminSession?.token || '')
     setError('')
-    setImages([])
+    setMediaFiles([])
     setDriveLinks('')
     setStates([])
     setCities([])
@@ -146,10 +155,10 @@ export default function AddMemoryModal({
 
   useEffect(() => {
     if (!open) return undefined
-    const previews = images.map((file) => ({ file, url: URL.createObjectURL(file) }))
-    setImagePreviews(previews)
+    const previews = mediaFiles.map((file) => ({ file, url: URL.createObjectURL(file) }))
+    setMediaPreviews(previews)
     return () => previews.forEach(({ url }) => URL.revokeObjectURL(url))
-  }, [images, open])
+  }, [mediaFiles, open])
 
   if (!open) return null
 
@@ -171,7 +180,11 @@ export default function AddMemoryModal({
         transport_modes: form.transport_modes,
         photo_links: driveLinkList,
       }
-      await api.createTravel(token, payload, images)
+      const needsDriveToken = mediaFiles.length > 0
+      if (needsDriveToken && (!driveAccessToken || driveTokenExpiresAt <= Date.now() + 10000)) {
+        throw new Error(`Connect Google Drive before uploading. ${googleDriveSetupHint()}`)
+      }
+      await api.createTravel(token, payload, mediaFiles, needsDriveToken ? driveAccessToken : '')
       onCreated?.()
       closeModal()
     } catch (err) {
@@ -191,9 +204,15 @@ export default function AddMemoryModal({
       ? form.transport_modes.filter((item) => item !== mode)
       : [...form.transport_modes, mode],
   )
-  const addImages = (files) => {
-    const accepted = Array.from(files || []).filter((file) => /^image\/(jpeg|png|webp|avif)$/.test(file.type))
-    setImages((current) => {
+  const addMediaFiles = (files) => {
+    const selected = Array.from(files || [])
+    const tooLarge = selected.find((file) => file.size > MAX_MEDIA_SIZE_BYTES)
+    const unsupported = selected.find((file) => !SUPPORTED_MEDIA_FILE.test(file.name))
+    const accepted = selected.filter((file) => file.size <= MAX_MEDIA_SIZE_BYTES && SUPPORTED_MEDIA_FILE.test(file.name))
+    if (tooLarge) setError(`${tooLarge.name} is larger than the 25 MB per-file limit.`)
+    else if (unsupported) setError(`${unsupported.name} is not a supported image or video format.`)
+    else if (accepted.length) setError('')
+    setMediaFiles((current) => {
       const existing = new Set(current.map((file) => `${file.name}:${file.size}:${file.lastModified}`))
       const additions = accepted.filter((file) => {
         const key = `${file.name}:${file.size}:${file.lastModified}`
@@ -203,6 +222,15 @@ export default function AddMemoryModal({
       })
       return [...current, ...additions]
     })
+  }
+
+  const connectGoogleDrive = async () => {
+    setError('')
+    try {
+      await onConnectGoogleDrive?.()
+    } catch (err) {
+      setError(googleDriveAuthorizationError(err))
+    }
   }
 
   const retryCountries = async () => {
@@ -253,8 +281,9 @@ export default function AddMemoryModal({
 
   const statusText = (status, singular) => status === 'loading' ? `Loading ${singular}…` : `Choose ${singular}`
   const closeModal = () => {
-    setImages([])
-    setImagePreviews([])
+    setMediaFiles([])
+    setMediaPreviews([])
+    setIsDragging(false)
     setDriveLinks('')
     onClose()
   }
@@ -321,29 +350,44 @@ export default function AddMemoryModal({
               ['Car', CarFront], ['Bike', Compass], ['Train', TrainFront], ['Flight', MapPin], ['Bus', CarFront], ['Walk', Mountain],
             ].map(([mode, Icon]) => <button type="button" key={mode} className={form.transport_modes.includes(mode) ? 'transport-chip selected' : 'transport-chip'} onClick={() => toggleTransport(mode)}><Icon size={13} />{mode}{form.transport_modes.includes(mode) && <Check size={12} />}</button>)}</div>
 
-            <div className="form-section-title"><span>03</span><strong>PHOTOGRAPHS</strong><i /></div>
+            <div className="form-section-title"><span>03</span><strong>PHOTOS & VIDEOS</strong><i /></div>
+            <div className="drive-connect-row">
+              <span>{!googleOAuthConfigured
+                ? 'Google sign-in needs VITE_GOOGLE_OAUTH_CLIENT_ID in frontend/.env.local.'
+                : driveAccessToken && driveTokenExpiresAt > Date.now()
+                  ? 'Google Drive connected for this upload session.'
+                  : googleOAuthReady ? 'Connect your Google account to save media to Drive.' : 'Loading Google sign-in…'}</span>
+              <button type="button" className="drive-connect-button" onClick={connectGoogleDrive} disabled={!googleOAuthReady || !googleOAuthConfigured}>
+                {driveAccessToken && driveTokenExpiresAt > Date.now() ? 'Reconnect Drive' : 'Connect Google Drive'}
+              </button>
+            </div>
             <label
-              className="upload-drop"
-              onDragOver={(event) => event.preventDefault()}
+              className={`upload-drop${isDragging ? ' is-dragging' : ''}`}
+              onDragEnter={(event) => { event.preventDefault(); setIsDragging(true) }}
+              onDragOver={(event) => { event.preventDefault(); setIsDragging(true) }}
+              onDragLeave={(event) => { if (event.currentTarget === event.target) setIsDragging(false) }}
               onDrop={(event) => {
                 event.preventDefault()
-                addImages(event.dataTransfer.files)
+                setIsDragging(false)
+                addMediaFiles(event.dataTransfer.files)
               }}
             >
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(event) => { addImages(event.target.files); event.target.value = '' }} />
+              <input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.mp4,.webm,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,video/mp4,video/webm" multiple onChange={(event) => { addMediaFiles(event.target.files); event.target.value = '' }} />
               <CloudUpload size={24} />
-              <strong>{images.length ? `${images.length} local image${images.length > 1 ? 's' : ''} selected` : 'Drop photographs here'}</strong>
-              <span>Browse device · Multiple JPG, PNG, WEBP or AVIF files</span>
+              <strong>{mediaFiles.length ? `${mediaFiles.length} media file${mediaFiles.length > 1 ? 's' : ''} selected` : 'Drop photos or videos here'}</strong>
+              <span>Browse device · JPG, PNG, WebP, AVIF, GIF, BMP, MP4 or WebM · 25 MB max each</span>
             </label>
-            {imagePreviews.length > 0 && (
-              <div className="memory-photo-previews" aria-label="Selected photos">
-                {imagePreviews.map(({ file, url }, index) => (
+            {mediaPreviews.length > 0 && (
+              <div className="memory-photo-previews" aria-label="Selected photos and videos">
+                {mediaPreviews.map(({ file, url }, index) => (
                   <figure className="memory-photo-preview" key={`${file.name}-${file.lastModified}-${index}`}>
-                    <img src={url} alt={file.name} />
+                    {isVideoFile(file)
+                      ? <video src={url} controls muted playsInline preload="metadata" aria-label={file.name} />
+                      : <img src={url} alt={file.name} />}
                     <button
                       type="button"
                       aria-label={`Remove ${file.name}`}
-                      onClick={() => setImages((current) => current.filter((_, fileIndex) => fileIndex !== index))}
+                      onClick={() => setMediaFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))}
                     >
                       <X size={14} />
                     </button>
@@ -355,13 +399,14 @@ export default function AddMemoryModal({
 
             <label className="drive-links-field"><span><Link2 size={13} /> GOOGLE DRIVE IMAGE LINKS</span><textarea rows={3} value={driveLinks} onChange={(e) => setDriveLinks(e.target.value)} placeholder={'Paste individual Google Drive image links, one per line'} /></label>
             {drivePreviews.length > 0 && <div className="drive-preview-grid">{drivePreviews.map((item, index) => <div className="drive-preview" key={`${item.url}-${index}`}>{item.preview ? <img src={item.preview} alt={`Drive image ${index + 1}`} /> : <div className="drive-preview-invalid"><Link2 size={16} /></div>}<span>{item.preview ? `DRIVE IMAGE ${String(index + 1).padStart(2, '0')}` : 'INVALID LINK'}</span></div>)}</div>}
-            <p className="drive-note">Drive files must be shared as <strong>Anyone with the link · Viewer</strong>. Folder links are not supported; paste individual image links.</p>
+            <p className="drive-note">Uploaded media is saved to the configured Drive folder and inherits its sharing settings. Google access is requested only when you connect; the short-lived token stays in memory and is not saved. Individual Drive image links can still be pasted above.</p>
+            <p className="drive-setup-hint">{googleDriveSetupHint()}</p>
 
             <button className="primary-button full-width save-memory-button" disabled={busy || !form.country || !form.state || !form.city}>{busy ? 'Saving your memory…' : <><MapPin size={16} /> Pin this place <ArrowRight size={15} /></>}</button>
           </form>
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="modal-footnote">{hasAdminAccess ? 'Original uploads and public Drive image links are added to your atlas.' : 'Sign in with the admin control in the header to continue.'}</div>
+        <div className="modal-footnote">{hasAdminAccess ? 'Photos and videos upload to the configured Google Drive folder.' : 'Sign in with the admin control in the header to continue.'}</div>
       </section>
     </div>
   )
