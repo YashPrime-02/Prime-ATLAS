@@ -25,6 +25,42 @@ class TravelRepository:
             self.path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
         return entry
 
+    def list_destination_visits(self, slug: str) -> list[dict[str, Any]]:
+        entries = [item for item in self.list_entries() if item.get("slug") == slug and item.get("id")]
+        entries.sort(key=lambda item: item.get("visited_on", ""), reverse=True)
+        return [
+            {
+                "id": entry["id"],
+                "visited_on": entry.get("visited_on", ""),
+                "description": entry.get("description", ""),
+                "photo_count": len(entry.get("photos", [])),
+            }
+            for entry in entries
+        ]
+
+    def delete_visit(self, slug: str, entry_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            items = json.loads(self.path.read_text(encoding="utf-8"))
+            removed = next(
+                (item for item in items if item.get("slug") == slug and item.get("id") == entry_id),
+                None,
+            )
+            if removed is None:
+                return None
+            items = [item for item in items if item is not removed]
+            self.path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+        return removed
+
+    def delete_destination(self, slug: str) -> list[dict[str, Any]]:
+        with self._lock:
+            items = json.loads(self.path.read_text(encoding="utf-8"))
+            removed = [item for item in items if item.get("slug") == slug]
+            if not removed:
+                return []
+            items = [item for item in items if item.get("slug") != slug]
+            self.path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+        return removed
+
     def get_destination(self, slug: str) -> dict[str, Any] | None:
         entries = [item for item in self.list_entries() if item["slug"] == slug]
         if not entries:

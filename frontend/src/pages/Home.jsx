@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, Camera, MapPin, MoveUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Camera, MapPin, MoveUpRight, Trash2 } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import IndiaMap from '../components/IndiaMap'
@@ -8,10 +8,12 @@ import AtlasLoader from '../components/AtlasLoader'
 import GlobeStage from '../components/GlobeStage'
 import { api } from '../services/api'
 
-export default function Home({ refreshKey, onAddMemory }) {
+export default function Home({ refreshKey, onAddMemory, adminSession, onSessionExpired }) {
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [deleteError, setDeleteError] = useState('')
+  const [deletingSlug, setDeletingSlug] = useState('')
   const navigate = useNavigate()
 
   const loadEntries = () => {
@@ -61,6 +63,24 @@ export default function Home({ refreshKey, onAddMemory }) {
   }, [loading, destinations.length])
 
   const openDestination = (entry) => navigate(`/place/${entry.slug}`)
+  const deleteDestination = async (destination) => {
+    const confirmed = window.confirm(
+      `Delete ${destination.city} and all its memories? This permanently removes local uploads and removes all photo references from the atlas. Google Drive originals will remain in Drive.`,
+    )
+    if (!confirmed) return
+
+    setDeletingSlug(destination.slug)
+    setDeleteError('')
+    try {
+      await api.deleteTravelDestination(adminSession.token, destination.slug)
+      loadEntries()
+    } catch (deleteFailure) {
+      if (deleteFailure.status === 401) onSessionExpired?.()
+      setDeleteError(deleteFailure.message)
+    } finally {
+      setDeletingSlug('')
+    }
+  }
 
   return (
     <main id="top">
@@ -77,16 +97,8 @@ export default function Home({ refreshKey, onAddMemory }) {
         <div className="hero-globe-wrap">
           <GlobeStage interactive scrollRotate />
           <div className="globe-caption"><span>01</span><strong>PLANET EARTH</strong><small>INDIA IN FOCUS</small></div>
-          <div className="globe-hud"><span>NASA BLUE MARBLE</span><strong>78.9° E</strong><small>INDIAN SUBCONTINENT</small></div>
+          <div className="globe-hud"><span>EARTH IMAGERY</span><strong>78.9° E</strong><small>INDIAN SUBCONTINENT</small></div>
           <div className="globe-interaction-hint">DRAG TO ROTATE <i /> SCROLL TO EXPLORE</div>
-          <a
-            className="globe-credit"
-            href="https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Imagery: R. Stöckli / NASA GSFC
-          </a>
         </div>
         <div className="hero-side-note"><span>LATITUDE  /  LONGITUDE</span><strong>Somewhere between<br />here and there.</strong><div className="side-note-rule" /></div>
         <div className="hero-decoration" aria-hidden="true"><div className="deco-circle deco-circle-a" /><div className="deco-circle deco-circle-b" /><span>IN</span></div>
@@ -126,18 +138,32 @@ export default function Home({ refreshKey, onAddMemory }) {
         {destinations.length ? (
           <div className="destination-strip">
             {destinations.slice(0, 4).map((destination, index) => (
-              <button className="destination-row" key={destination.slug} onClick={() => openDestination(destination)}>
-                <span className="destination-number">0{index + 1}</span>
-                <span className="destination-name">{destination.city}</span>
-                <span className="destination-region">{destination.state}, {destination.country}</span>
-                <span className="destination-date">{new Date(destination.visited_on).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
-                <ArrowUpRight size={17} />
-              </button>
+              <div className="destination-item" key={destination.slug}>
+                <button className="destination-row" onClick={() => openDestination(destination)}>
+                  <span className="destination-number">0{index + 1}</span>
+                  <span className="destination-name">{destination.city}</span>
+                  <span className="destination-region">{destination.state}, {destination.country}</span>
+                  <span className="destination-date">{new Date(destination.visited_on).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
+                  <ArrowUpRight size={17} />
+                </button>
+                {adminSession?.token && (
+                  <button
+                    type="button"
+                    className="destination-delete-button"
+                    onClick={() => deleteDestination(destination)}
+                    disabled={deletingSlug === destination.slug}
+                    aria-label={`Delete all ${destination.city} memories`}
+                  >
+                    <Trash2 size={14} /> <span>{deletingSlug === destination.slug ? 'Deleting…' : 'Delete'}</span>
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         ) : (
           <div className="empty-journal"><Camera size={22} /><div><strong>Your first chapter is waiting.</strong><p>Add a place you've visited and it'll appear here.</p></div><button onClick={onAddMemory}>Add first memory <ArrowUpRight size={14} /></button></div>
         )}
+        {deleteError && <p className="destination-delete-error" role="alert">{deleteError}</p>}
       </section>
 
       <section className="closing-note">

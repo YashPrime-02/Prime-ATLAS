@@ -10,8 +10,10 @@ const clean = (value = '') => value.normalize('NFD').replace(/[\u0300-\u036f]/g,
 
 function getStateName(feature) {
   const props = feature?.properties || {}
-  return props.shapeName || props.ST_NM || props.NAME_1 || props.name || props.state || 'Unknown region'
+  return props.ST_NM || props.st_nm || props.NAME_1 || props.state || props.shapeName || props.name || 'Unknown region'
 }
+
+const VISITED_STATE_COLOR = '#f28c45'
 
 export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
   const [geojson, setGeojson] = useState(null)
@@ -53,6 +55,21 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
     return [...unique.values()]
   }, [entries])
 
+  const stateCoverage = useMemo(() => {
+    const stateNames = new Set(
+      (geojson?.features || [])
+        .map(getStateName)
+        .filter((name) => name !== 'Unknown region')
+        .map(clean),
+    )
+    const covered = [...stateEntries.keys()].filter((name) => stateNames.has(name)).length
+    return {
+      total: stateNames.size,
+      covered,
+      percent: stateNames.size ? Math.round((covered / stateNames.size) * 100) : 0,
+    }
+  }, [geojson, stateEntries])
+
   const startDestinationTransition = (destination) => {
     setSelectedRegion(null)
     if (transitionTimerRef.current) window.clearTimeout(transitionTimerRef.current)
@@ -91,19 +108,17 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
     const map = L.map(container, {
       center: [22.8, 79],
       zoom: 4,
-      minZoom: 3,
       maxZoom: 12,
       zoomControl: false,
       scrollWheelZoom: false,
+      dragging: false,
+      touchZoom: false,
+      doubleClickZoom: false,
+      boxZoom: false,
+      keyboard: false,
+      attributionControl: false,
     })
     mapInstanceRef.current = map
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-      crossOrigin: true,
-    }).addTo(map)
-    L.control.zoom({ position: 'bottomright' }).addTo(map)
-    map.attributionControl.setPrefix(false)
 
     const resizeObserver = new ResizeObserver(() => map.invalidateSize())
     resizeObserver.observe(container)
@@ -123,25 +138,32 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
     const stateLayer = L.geoJSON(geojson, {
       style: (feature) => {
         const stateName = getStateName(feature)
-        const visited = (stateEntries.get(clean(stateName)) || []).length > 0
+        const visited = stateEntries.has(clean(stateName))
         return {
-          color: visited ? '#9ce7ff' : '#f4f8ff',
-          weight: visited ? 2 : 1.2,
-          opacity: 0.88,
-          fillColor: visited ? '#48c8ff' : '#94bedc',
-          fillOpacity: visited ? 0.3 : 0.035,
+          color: visited ? '#ffc28e' : '#46647c',
+          weight: visited ? 0.8 : 0.55,
+          opacity: visited ? 0.92 : 0.7,
+          fillColor: visited ? VISITED_STATE_COLOR : '#19364c',
+          fillOpacity: visited ? 0.96 : 0.9,
           lineJoin: 'round',
         }
       },
       onEachFeature: (feature, layer) => {
         const stateName = getStateName(feature)
         const visits = stateEntries.get(clean(stateName)) || []
+        const visited = visits.length > 0
         layer.bindTooltip(stateName, { sticky: true, className: 'india-map-tooltip' })
         layer.on('mouseover', (event) => {
-          layer.setStyle({ color: '#b8f1ff', weight: 2.8, fillOpacity: visits.length ? 0.42 : 0.1 })
+          layer.setStyle({
+            color: '#f4fbff',
+            weight: 1.35,
+            fillColor: visited ? '#ffa75f' : '#39708f',
+            fillOpacity: 1,
+          })
           setHovered({
             name: stateName,
             visits,
+            cities: [...new Map(visits.map((entry) => [clean(entry.city), entry.city])).values()],
             x: event.originalEvent.clientX,
             y: event.originalEvent.clientY,
           })
@@ -157,7 +179,8 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
     if (!initialBoundsSetRef.current) {
       const bounds = stateLayer.getBounds()
       if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [28, 28], maxZoom: 5 })
+        map.fitBounds(bounds, { padding: [16, 16], maxZoom: 6.25 })
+        map.setZoom(Math.min(map.getZoom() + 0.5, 6.25))
         initialBoundsSetRef.current = true
       }
     }
@@ -169,18 +192,21 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
     if (!map) return undefined
     const markerLayer = L.layerGroup().addTo(map)
     cityPins.forEach(({ destination, latitude, longitude }) => {
-      const marker = L.circleMarker([latitude, longitude], {
-        radius: 6,
-        color: '#071a2c',
-        weight: 2,
-        fillColor: '#72dcff',
-        fillOpacity: 1,
+      const marker = L.marker([latitude, longitude], {
+        icon: L.divIcon({
+          className: 'city-pin-icon',
+          html: '<span class="city-pin-pulse"></span><span class="city-pin-core"></span>',
+          iconSize: [26, 26],
+          iconAnchor: [13, 13],
+        }),
+        riseOnHover: true,
       }).bindTooltip(destination.city, { direction: 'top', className: 'india-map-city-tooltip' })
       marker.on('mouseover', (event) => {
         setHovered({
           name: destination.state,
           city: destination.city,
           visits: [destination],
+          cities: [destination.city],
           x: event.originalEvent.clientX,
           y: event.originalEvent.clientY,
         })
@@ -190,7 +216,7 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
       marker.addTo(markerLayer)
     })
     return () => markerLayer.remove()
-  }, [cityPins])
+  }, [cityPins, geojson])
 
   useEffect(() => {
     if (!transitionDestination || !transitionRef.current) return undefined
@@ -215,20 +241,33 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
     <div className="map-stage">
       <div className="map-ambient map-ambient-one" />
       <div className="map-ambient map-ambient-two" />
-      <div className="india-leaflet" ref={mapContainerRef} role="application" aria-label="Interactive OpenStreetMap of India with state boundaries" />
+      <div className="india-leaflet" ref={mapContainerRef} role="application" aria-label="Interactive 3D map of India with visited states highlighted" />
       <div className="map-caption map-caption-top"><span className="caption-dot" /> YOUR INDIA, IN RELIEF</div>
-      <div className="map-caption map-caption-bottom">SELECT A STATE OR CITY PIN TO EXPLORE</div>
+      <div className="map-coverage-card" aria-label={`${stateCoverage.percent}% of Indian states and union territories covered`}>
+        <span>INDIA EXPLORED</span>
+        <strong>{stateCoverage.percent}%</strong>
+        <small>{stateCoverage.covered} / {stateCoverage.total} STATES + UTs</small>
+        <div className="map-coverage-track"><i style={{ width: `${stateCoverage.percent}%` }} /></div>
+      </div>
+      <div className="map-caption map-caption-bottom">
+        <span className="map-key-item"><i className="map-key-visited" /> VISITED</span>
+        <span className="map-key-item"><i className="map-key-unvisited" /> TO EXPLORE</span>
+        <span className="map-key-item"><i className="map-key-city" /> CITY PIN</span>
+        <span>{stateCoverage.covered} STATES + UTs COVERED</span>
+      </div>
       {hovered && (
         <div className="map-tooltip" style={{ left: Math.min(window.innerWidth - 270, Math.max(16, hovered.x + 18)), top: Math.max(16, hovered.y - 18) }}>
           <span className="tooltip-kicker">{hovered.city ? 'DESTINATION PINNED' : hovered.visits.length ? 'YOUR FOOTPRINT' : 'NOT EXPLORED YET'}</span>
           <strong>{hovered.city || hovered.name}</strong>
-          {hovered.city ? <p>{hovered.name} · {hovered.visits[0].photos?.length || 0} photographs</p> : hovered.visits.length ? <p>{[...new Set(hovered.visits.map((item) => item.city))].join(' · ')}</p> : <p>No memories pinned here yet.</p>}
+          {hovered.city
+            ? <p>{hovered.name} · {hovered.visits[0].photos?.length || 0} photographs</p>
+            : <p>{hovered.cities.length} {hovered.cities.length === 1 ? 'city' : 'cities'} covered{hovered.cities.length ? ` · ${hovered.cities.join(' · ')}` : ''}</p>}
         </div>
       )}
       {selectedRegion && (
         <div className="map-city-picker" role="dialog" aria-label={`Choose a destination in ${selectedRegion.name}`}>
           <button type="button" className="city-picker-close" onClick={() => setSelectedRegion(null)} aria-label="Close city list">×</button>
-          <span className="city-picker-kicker">YOUR STOPS IN</span>
+          <span className="city-picker-kicker">{selectedRegion.destinations.length} CITIES COVERED IN</span>
           <strong className="city-picker-state">{selectedRegion.name}</strong>
           <div className="city-picker-list">
             {selectedRegion.destinations.map((destination) => (

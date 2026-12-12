@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight, CalendarDays, Camera, CarFront, Compass, Mountain, TrainFront } from 'lucide-react'
 import { gsap } from 'gsap'
 import { api, assetUrl } from '../services/api'
 import AtlasLoader from '../components/AtlasLoader'
+import DestinationAdminControls from '../components/DestinationAdminControls'
+import RelatedCitySlideshow from '../components/RelatedCitySlideshow'
 
 const PAGE_SIZE = 12
 
@@ -28,8 +30,9 @@ function PhotoCard({ photo, index }) {
   )
 }
 
-export default function PlacePage() {
+export default function PlacePage({ adminSession, onSessionExpired }) {
   const { slug } = useParams()
+  const navigate = useNavigate()
   const [destination, setDestination] = useState(null)
   const [error, setError] = useState('')
   const [page, setPage] = useState(1)
@@ -59,6 +62,7 @@ export default function PlacePage() {
   return (
     <main className="place-page" id="top">
       <section className="place-hero">
+        <RelatedCitySlideshow destination={destination} />
         <Link to="/" className="back-link"><ArrowLeft size={15} /> Back to the atlas</Link>
         <div className="place-heading">
           <div className="section-eyebrow">A CHAPTER FROM YOUR JOURNEY</div>
@@ -73,6 +77,14 @@ export default function PlacePage() {
         </div>
         <div className="place-hero-stamp"><span>TRAVEL<br />NOTES</span><strong>{destination.country.slice(0, 2).toUpperCase()}</strong><small>{destination.country.toUpperCase()} · 2026</small></div>
       </section>
+
+      <DestinationAdminControls
+        destination={destination}
+        adminSession={adminSession}
+        onSessionExpired={onSessionExpired}
+        onDeleted={() => navigate('/')}
+        onDestinationUpdated={(updatedDestination) => { setDestination(updatedDestination); setPage(1) }}
+      />
 
       <section className="gallery-section">
         <div className="gallery-heading"><div><div className="section-eyebrow">THE PHOTO ALBUM</div><h2>Collected <em>moments.</em></h2></div><span>SHOWING {visiblePhotos.length} OF {photos.length}</span></div>

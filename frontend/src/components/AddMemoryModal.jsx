@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight, CarFront, Check, CloudUpload, Compass, Link2,
-  LockKeyhole, MapPin, Mountain, RefreshCw, TrainFront, X,
+  MapPin, Mountain, TrainFront, X,
 } from 'lucide-react'
 import { api } from '../services/api'
 
@@ -30,10 +30,16 @@ const emptyForm = () => ({
   altitude_m: '', transport_modes: [],
 })
 
-export default function AddMemoryModal({ open, onClose, onCreated, initialLocation = null }) {
-  const [step, setStep] = useState('login')
-  const [token, setToken] = useState('')
-  const [credentials, setCredentials] = useState({ username: '', password: '' })
+export default function AddMemoryModal({
+  open,
+  onClose,
+  onCreated,
+  initialLocation = null,
+  adminSession,
+  onRequestAdminLogin,
+  onSessionExpired,
+}) {
+  const [token, setToken] = useState(adminSession?.token || '')
   const [form, setForm] = useState(emptyForm)
   const [countries, setCountries] = useState([])
   const [states, setStates] = useState([])
@@ -57,10 +63,8 @@ export default function AddMemoryModal({ open, onClose, onCreated, initialLocati
 
   useEffect(() => {
     if (!open) return undefined
-    setStep('login')
-    setToken('')
+    setToken(adminSession?.token || '')
     setError('')
-    setCredentials({ username: '', password: '' })
     setImages([])
     setDriveLinks('')
     setStates([])
@@ -85,7 +89,7 @@ export default function AddMemoryModal({ open, onClose, onCreated, initialLocati
         setLocationState((current) => ({ ...current, countries: 'error' }))
       })
     return () => { active = false }
-  }, [open])
+  }, [open, adminSession?.token])
 
   useEffect(() => {
     if (!open || !form.country) return undefined
@@ -150,21 +154,6 @@ export default function AddMemoryModal({ open, onClose, onCreated, initialLocati
   if (!open) return null
 
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
-  const handleLogin = async (event) => {
-    event.preventDefault()
-    setBusy(true)
-    setError('')
-    try {
-      const result = await api.login(credentials)
-      setToken(result.access_token)
-      setStep('form')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const handleSave = async (event) => {
     event.preventDefault()
     setBusy(true)
@@ -186,6 +175,10 @@ export default function AddMemoryModal({ open, onClose, onCreated, initialLocati
       onCreated?.()
       closeModal()
     } catch (err) {
+      if (err.status === 401) {
+        setToken('')
+        onSessionExpired?.()
+      }
       setError(err.message)
     } finally {
       setBusy(false)
@@ -260,14 +253,12 @@ export default function AddMemoryModal({ open, onClose, onCreated, initialLocati
 
   const statusText = (status, singular) => status === 'loading' ? `Loading ${singular}…` : `Choose ${singular}`
   const closeModal = () => {
-    setStep('login')
-    setToken('')
     setImages([])
     setImagePreviews([])
     setDriveLinks('')
     onClose()
   }
-  const hasAdminAccess = step === 'form' && Boolean(token)
+  const hasAdminAccess = Boolean(token)
 
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && closeModal()}>
@@ -280,11 +271,10 @@ export default function AddMemoryModal({ open, onClose, onCreated, initialLocati
         </div>
 
         {!hasAdminAccess ? (
-          <form onSubmit={handleLogin} className="modal-form login-form">
-            <label>Admin username<input autoComplete="username" value={credentials.username} onChange={(e) => setCredentials({ ...credentials, username: e.target.value })} required placeholder="Your admin username" /></label>
-            <label>Password<input type="password" autoComplete="current-password" value={credentials.password} onChange={(e) => setCredentials({ ...credentials, password: e.target.value })} required placeholder="Your password" /></label>
-            <button className="primary-button full-width" disabled={busy}>{busy ? 'Checking access…' : <><LockKeyhole size={16} /> Unlock the atlas <ArrowRight size={15} /></>}</button>
-          </form>
+          <div className="memory-login-required">
+            <p>Admin access is required to add or edit memories.</p>
+            <button type="button" className="primary-button full-width" onClick={onRequestAdminLogin}>Sign in from the header <ArrowRight size={15} /></button>
+          </div>
         ) : (
           <form onSubmit={handleSave} className="modal-form memory-form">
             <div className="form-section-title"><span>01</span><strong>WHERE & WHEN</strong><i /></div>
@@ -371,7 +361,7 @@ export default function AddMemoryModal({ open, onClose, onCreated, initialLocati
           </form>
         )}
         {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="modal-footnote">{hasAdminAccess ? 'Original uploads and public Drive image links are added to your atlas.' : 'Admin access is validated by your private backend.'}</div>
+        <div className="modal-footnote">{hasAdminAccess ? 'Original uploads and public Drive image links are added to your atlas.' : 'Sign in with the admin control in the header to continue.'}</div>
       </section>
     </div>
   )

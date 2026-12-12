@@ -8,7 +8,9 @@ async function request(path, options = {}) {
   const body = contentType.includes('application/json') ? await response.json() : await response.text()
   if (!response.ok) {
     const detail = typeof body === 'object' ? body?.detail : body
-    throw new Error(detail || `Request failed (${response.status})`)
+    const error = new Error(detail || `Request failed (${response.status})`)
+    error.status = response.status
+    throw error
   }
   return body
 }
@@ -26,6 +28,20 @@ export const api = {
   login: (credentials) => request('/admin/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(credentials),
   }),
+  validateAdminSession: (token) => request('/admin/session', {
+    headers: { Authorization: `Bearer ${token}` },
+  }),
+  getAdminVisits: (token, slug) => request(`/admin/travel/${encodeURIComponent(slug)}/visits`, {
+    headers: { Authorization: `Bearer ${token}` },
+  }),
+  deleteTravelVisit: (token, slug, entryId) => request(
+    `/admin/travel/${encodeURIComponent(slug)}/visits/${encodeURIComponent(entryId)}`,
+    { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } },
+  ),
+  deleteTravelDestination: (token, slug) => request(
+    `/admin/travel/${encodeURIComponent(slug)}`,
+    { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } },
+  ),
   createTravel: (token, payload, images) => {
     const form = new FormData()
     form.append('payload', JSON.stringify(payload))

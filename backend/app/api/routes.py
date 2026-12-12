@@ -58,6 +58,35 @@ def slugify(value: str) -> str:
     return value or uuid.uuid4().hex[:8]
 
 
+def remove_uploaded_photos(entries: list[dict]) -> None:
+    upload_dir = Path(get_settings().upload_dir).resolve()
+    files = set()
+    for entry in entries:
+        for photo in entry.get("photos", []):
+            url = photo.get("url") if isinstance(photo, dict) else None
+            if not isinstance(url, str):
+                continue
+            parsed = urlparse(url)
+            if parsed.scheme or parsed.netloc or not parsed.path.startswith("/uploads/"):
+                continue
+            filename = parsed.path.removeprefix("/uploads/")
+            if not filename or Path(filename).name != filename:
+                raise HTTPException(status_code=500, detail="A stored upload path is invalid; photo cleanup was stopped.")
+            path = (upload_dir / filename).resolve()
+            if path.parent != upload_dir:
+                raise HTTPException(status_code=500, detail="A stored upload path is outside the upload directory.")
+            files.add(path)
+
+    for path in files:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as exc:
+            raise HTTPException(
+                status_code=500,
+                detail="The memory was removed, but a local photo could not be deleted.",
+            ) from exc
+
+
 @router.get("/health")
 def health():
     return {"status": "ok", "service": "travel-atlas-api"}
@@ -108,6 +137,11 @@ def admin_login(payload: AdminLogin):
     return {"access_token": token, "token_type": "bearer", "expires_in": 28800}
 
 
+@router.get("/admin/session", dependencies=[Depends(require_admin)])
+def validate_admin_session():
+    return {"valid": True}
+
+
 @router.post("/admin/travel", dependencies=[Depends(require_admin)])
 async def create_travel_entry(payload: str = Form(...), images: list[UploadFile] = File(default=[])):
     settings = get_settings()
@@ -153,3 +187,24 @@ async def create_travel_entry(payload: str = Form(...), images: list[UploadFile]
     }
     repository().add_entry(entry)
     return entry
+
+
+@router.get("/admin/travel/{slug}/visits", dependencies=[Depends(require_admin)])
+def list_admin_destination_visits(slug: str):
+    return repository().list_destination_visits(slug)
+
+
+@router.delete("/admin/travel/{slug}/visits/{entry_id}", status_code=204, dependencies=[Depends(require_admin)])
+def delete_travel_visit(slug: str, entry_id: str):
+    removed = repository().delete_visit(slug, entry_id)
+    if removed is None:
+        raise HTTPException(status_code=404, detail="Visit not found")
+    remove_uploaded_photos([removed])
+
+
+@router.delete("/admin/travel/{slug}", status_code=204, dependencies=[Depends(require_admin)])
+def delete_travel_destination(slug: str):
+    removed = repository().delete_destination(slug)
+    if not removed:
+        raise HTTPException(status_code=404, detail="Destination not found")
+    remove_uploaded_photos(removed)

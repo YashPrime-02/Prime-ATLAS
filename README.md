@@ -54,9 +54,9 @@ Open `http://localhost:5173`.
 
 ## Current implementation
 
-- Three.js renders an animated 3D globe in the opening scene using NASA Blue Marble imagery (credited in the globe HUD), with India highlighted.
+- Three.js renders an animated 3D globe in the opening scene using NASA Blue Marble imagery; full source credits are available from the footer.
 - GSAP + ScrollTrigger animate page sections in 3D as the user scrolls; map-to-city transitions also rotate and zoom the globe to saved coordinates.
-- India state boundaries are fetched as GeoJSON and overlaid on real OpenStreetMap tiles, with visible map attribution.
+- An India-only 3D-styled map uses GeoJSON state boundaries, highlights visited regions in orange, and marks saved cities with blue glowing pins.
 - Hovering a state shows cities already recorded in that state. Geocoded destination pins can be clicked directly; clicking a state with several visits opens a city selector.
 - Selecting a destination runs a state-map zoom and an animated 3D globe fly-in to the saved coordinates before opening the destination gallery.
 - Clicking an unvisited state opens the admin flow with that state preselected.
@@ -65,11 +65,15 @@ Open `http://localhost:5173`.
 - City options are fetched through CountriesNow’s documented `POST /state/cities` route, with the country and state in the JSON body.
 - On save, the backend resolves the city + region to WGS84 coordinates through Open-Meteo Geocoding and stores latitude/longitude. A geocoding outage does not block saving.
 - Location responses are normalized, deduplicated and cached in-process for 12 hours. A failed request can use the last successful in-process response.
-- Admin credentials are checked by FastAPI. The browser receives a short-lived bearer token after login.
+- Admin credentials are checked by FastAPI. The browser stores the bearer session in `sessionStorage` for the current tab, validates it when restored, and expires it after eight hours.
+- The shared header provides admin sign-in, the current user, sign-out, and a welcome notification. The `admin` username displays as Yash Mishra.
 - Admin form supports date, altitude, transport modes, local multi-file uploads, and multiple Google Drive file-sharing links (one per line).
 - Drive links are accepted only from `drive.google.com` file URLs. The Drive file must be shared as **Anyone with the link — Viewer** for its thumbnail to be visible. Folder links are not supported.
 - Visit records are persisted in `backend/data/travel.json`; local photos are stored in `backend/uploads/`.
 - Destination pages group visits by city + state + country and paginate photographs at 12 per page.
+- Destination heroes automatically rotate through Wikimedia Commons photos of curated famous landmarks when available. Artist, license, and source are shown for each image; the album continues to show uploaded/linked memory photos.
+- The footer's **Sources & copyrights** page lists the external imagery, data, and service providers used by the atlas.
+- Admins can delete an individual visit or a whole destination. Deletion removes local uploaded files and atlas photo references; Google Drive originals are not deleted.
 
 ## Environment configuration
 
@@ -95,7 +99,11 @@ The frontend needs `VITE_API_BASE_URL` and `VITE_ASSET_BASE_URL`, plus `VITE_GOO
 - `GET /api/v1/locations/cities?country=India&state=Karnataka`
 - `GET /api/v1/map/india-states`
 - `POST /api/v1/admin/login`
+- `GET /api/v1/admin/session` (bearer token required)
 - `POST /api/v1/admin/travel` (multipart form with `payload` JSON, repeated `images` files, and `photo_links` inside the JSON payload; bearer token required)
+- `GET /api/v1/admin/travel/{slug}/visits` (bearer token required)
+- `DELETE /api/v1/admin/travel/{slug}/visits/{entry_id}` (bearer token required)
+- `DELETE /api/v1/admin/travel/{slug}` (bearer token required)
 
 ## Notes and limitations
 
