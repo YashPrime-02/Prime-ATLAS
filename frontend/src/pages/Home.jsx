@@ -12,7 +12,9 @@ export default function Home() {
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [journalPage, setJournalPage] = useState(1)
   const navigate = useNavigate()
+  const JOURNAL_PAGE_SIZE = 4
 
   const loadEntries = () => {
     setLoading(true)
@@ -113,19 +115,54 @@ export default function Home() {
           <span className="destination-count">{destinations.length.toString().padStart(2, '0')} PLACES VISITED</span>
         </div>
         {destinations.length ? (
-          <div className="destination-strip">
-            {destinations.slice(0, 4).map((destination, index) => (
-              <div className="destination-item" key={destination.slug}>
-                <button className="destination-row" onClick={() => openDestination(destination)}>
-                  <span className="destination-number">0{index + 1}</span>
-                  <span className="destination-name">{destination.city}</span>
-                  <span className="destination-region">{destination.state}, {destination.country}</span>
-                  <span className="destination-date">{new Date(destination.visited_on).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
-                  <ArrowUpRight size={17} />
+          <>
+            <div className="destination-strip">
+              {destinations
+                .slice((journalPage - 1) * JOURNAL_PAGE_SIZE, journalPage * JOURNAL_PAGE_SIZE)
+                .map((destination, index) => (
+                  <div className="destination-item" key={destination.slug}>
+                    <button className="destination-row" onClick={() => openDestination(destination)}>
+                      <span className="destination-number">{String((journalPage - 1) * JOURNAL_PAGE_SIZE + index + 1).padStart(2, '0')}</span>
+                      <span className="destination-name">{destination.city}</span>
+                      <span className="destination-region">{destination.state}, {destination.country}</span>
+                      <span className="destination-date">{new Date(destination.visited_on).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
+                      <ArrowUpRight size={17} />
+                    </button>
+                  </div>
+                ))}
+            </div>
+            {destinations.length > JOURNAL_PAGE_SIZE && (
+              <div className="journal-pagination" aria-label="Journal pages">
+                <button
+                  type="button"
+                  disabled={journalPage === 1}
+                  onClick={() => setJournalPage((page) => Math.max(1, page - 1))}
+                >
+                  Previous
+                </button>
+                <div>
+                  {Array.from({ length: Math.ceil(destinations.length / JOURNAL_PAGE_SIZE) }, (_, index) => index + 1).map((page) => (
+                    <button
+                      type="button"
+                      key={page}
+                      className={page === journalPage ? 'active' : ''}
+                      aria-current={page === journalPage ? 'page' : undefined}
+                      onClick={() => setJournalPage(page)}
+                    >
+                      {String(page).padStart(2, '0')}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={journalPage === Math.ceil(destinations.length / JOURNAL_PAGE_SIZE)}
+                  onClick={() => setJournalPage((page) => Math.min(Math.ceil(destinations.length / JOURNAL_PAGE_SIZE), page + 1))}
+                >
+                  Next
                 </button>
               </div>
-            ))}
-          </div>
+            )}
+          </>
         ) : (
           <div className="empty-journal"><Camera size={22} /><div><strong>Your map is ready to begin.</strong><p>Places you’ve visited will appear here.</p></div></div>
         )}

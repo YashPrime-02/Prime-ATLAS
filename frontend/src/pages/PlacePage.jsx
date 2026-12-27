@@ -8,7 +8,7 @@ import RelatedCitySlideshow from '../components/RelatedCitySlideshow'
 
 const PAGE_SIZE = 12
 
-function PhotoCard({ photo, index }) {
+function PhotoCard({ photo, index, onPreview }) {
   const [failed, setFailed] = useState(false)
   const transport = photo.transport_modes?.join(' · ') || 'Unlogged route'
   const mediaUrl = assetUrl(photo.url)
@@ -20,12 +20,14 @@ function PhotoCard({ photo, index }) {
           photo.media_type === 'video'
             ? <video src={mediaUrl} title={photo.filename || 'Travel memory video'} controls playsInline preload="metadata" onError={() => setFailed(true)} />
             : (
+              <button type="button" className="photo-preview-trigger" onClick={() => onPreview?.(photo)} aria-label={`Preview ${photo.filename || 'image'}`}>
               <img
                 src={mediaUrl}
                 alt={`${photo.description || 'Travel memory'} from ${photo.visited_on || 'this visit'}`}
                 loading="lazy"
                 onError={() => setFailed(true)}
               />
+              </button>
             )
         ) : <div className="photo-placeholder"><Mountain size={28} /><span>MEDIA PREVIEW</span></div>}
         {photo.media_type !== 'video' && (
@@ -39,7 +41,6 @@ function PhotoCard({ photo, index }) {
           </div>
         )}
       </div>
-      <div className="photo-card-caption"><span>FRAME {String(index + 1).padStart(2, '0')}</span><span>{photo.filename || (photo.media_type === 'video' ? 'VIDEO MEMORY' : 'FIELD NOTES')}</span></div>
     </article>
   )
 }
@@ -49,6 +50,7 @@ export default function PlacePage() {
   const [destination, setDestination] = useState(null)
   const [error, setError] = useState('')
   const [page, setPage] = useState(1)
+  const [previewPhoto, setPreviewPhoto] = useState(null)
 
   useEffect(() => {
     setDestination(null)
@@ -56,6 +58,19 @@ export default function PlacePage() {
     setPage(1)
     api.getDestination(slug).then(setDestination).catch((err) => setError(err.message))
   }, [slug])
+
+  useEffect(() => {
+    if (!previewPhoto) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setPreviewPhoto(null)
+    }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [previewPhoto])
 
   useEffect(() => {
     if (!destination) return
@@ -101,7 +116,12 @@ export default function PlacePage() {
         {photos.length ? (
           <>
             <div className="photo-grid">{visiblePhotos.map((photo, index) => (
-              <PhotoCard key={`${photo.drive_file_id || photo.url}-${(page - 1) * PAGE_SIZE + index}`} photo={photo} index={(page - 1) * PAGE_SIZE + index} />
+              <PhotoCard
+                key={`${photo.drive_file_id || photo.url}-${(page - 1) * PAGE_SIZE + index}`}
+                photo={photo}
+                index={(page - 1) * PAGE_SIZE + index}
+                onPreview={setPreviewPhoto}
+              />
             ))}</div>
             {pageCount > 1 && <div className="pagination"><span>PAGE {String(page).padStart(2, '0')} / {String(pageCount).padStart(2, '0')}</span><div>{pagination.map((number) => <button key={number} className={page === number ? 'active' : ''} onClick={() => { setPage(number); window.scrollTo({ top: 500, behavior: 'smooth' }) }}>{String(number).padStart(2, '0')}</button>)}</div><button className="next-page" disabled={page === pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>NEXT <ArrowUpRight size={14} /></button></div>}
           </>
@@ -109,6 +129,18 @@ export default function PlacePage() {
           <div className="gallery-empty"><Camera size={25} /><strong>No memories here yet.</strong><p>Photos and videos from this destination will appear here.</p></div>
         )}
       </section>
+      {previewPhoto && (
+        <div className="image-preview-backdrop" role="dialog" aria-modal="true" aria-label="Image preview" onClick={() => setPreviewPhoto(null)}>
+          <button type="button" className="image-preview-close" onClick={() => setPreviewPhoto(null)} aria-label="Close image preview">×</button>
+          <div className="image-preview-content" onClick={(event) => event.stopPropagation()}>
+            <img src={assetUrl(previewPhoto.url)} alt={previewPhoto.filename || 'Travel memory'} />
+            <div className="image-preview-caption">
+              <span>{previewPhoto.filename || 'TRAVEL MEMORY'}</span>
+              {previewPhoto.visited_on && <small>{new Date(previewPhoto.visited_on).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })}</small>}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
