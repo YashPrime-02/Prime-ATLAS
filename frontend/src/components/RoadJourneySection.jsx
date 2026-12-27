@@ -244,7 +244,7 @@ export default function RoadJourneySection({ entries, onClose }) {
     `
     carRef.current.setTooltipContent(tooltipMarkup(destinations[0]))
 
-    let lastStopIndex = 0
+    let lastStopIndex = -1
     const animate = (now) => {
       const elapsed = Math.min(totalDuration, now - startedAt)
       let cursor = 0
