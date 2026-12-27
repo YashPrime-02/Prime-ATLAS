@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import IndiaMap from '../components/IndiaMap'
 import AtlasLoader from '../components/AtlasLoader'
 import GlobeStage from '../components/GlobeStage'
+import RoadJourneySection from '../components/RoadJourneySection'
 import { api } from '../services/api'
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [journalPage, setJournalPage] = useState(1)
+  const [roadEditionOpen, setRoadEditionOpen] = useState(false)
   const navigate = useNavigate()
   const JOURNAL_PAGE_SIZE = 4
   const CLOSING_QUOTES = [
@@ -120,9 +122,26 @@ export default function Home() {
             </div>
             {error && <div className="inline-error">The atlas couldn't load: {error}</div>}
             <div className="map-legend"><span className="legend-swatch visited" /> Visited <span className="legend-swatch empty" /> Not visited yet</div>
+            <button
+              type="button"
+              className="road-edition-button"
+              onClick={() => {
+                setRoadEditionOpen(true)
+                window.setTimeout(() => document.getElementById('road-journey')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+              }}
+            >
+              Proceed to Road Journey Edition <ArrowUpRight size={14} />
+            </button>
           </aside>
         </div>
       </section>
+
+      {roadEditionOpen && (
+        <RoadJourneySection
+          entries={entries}
+          onClose={() => setRoadEditionOpen(false)}
+        />
+      )}
 
       <section className="destinations-section" id="journey-notes">
         <div className="section-heading destinations-heading">
