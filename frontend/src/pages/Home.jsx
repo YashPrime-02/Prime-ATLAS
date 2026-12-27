@@ -15,6 +15,21 @@ export default function Home() {
   const [journalPage, setJournalPage] = useState(1)
   const navigate = useNavigate()
   const JOURNAL_PAGE_SIZE = 4
+  const CLOSING_QUOTES = [
+    'Collect moments, not miles.',
+    'Go where you feel most alive.',
+    'Every road has a story worth bringing home.',
+    'Let curiosity be your compass.',
+    'The journey continues beyond the map.',
+  ]
+  const [closingQuoteIndex, setClosingQuoteIndex] = useState(() => Math.floor(Math.random() * CLOSING_QUOTES.length))
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setClosingQuoteIndex((current) => (current + 1) % CLOSING_QUOTES.length)
+    }, 5200)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const loadEntries = () => {
     setLoading(true)
@@ -169,7 +184,17 @@ export default function Home() {
       </section>
 
       <section className="closing-note">
-        <span>KEEP GOING</span><h2>Somewhere new is<br /><em>always around the bend.</em></h2>
+        <span>KEEP GOING</span>
+        <h2 className="closing-rgb-quote" key={closingQuoteIndex} aria-live="polite">
+          {CLOSING_QUOTES[closingQuoteIndex].split('').map((character, index) => (
+            <span
+              key={`${closingQuoteIndex}-${index}`}
+              style={{ '--rgb-delay': `${(index % 22) * 55}ms` }}
+            >
+              {character === ' ' ? '\u00a0' : character}
+            </span>
+          ))}
+        </h2>
       </section>
     </main>
   )

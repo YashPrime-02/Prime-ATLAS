@@ -243,6 +243,10 @@ export default function IndiaMap({ entries, onOpenDestination, onEmptyState }) {
       <div className="map-ambient map-ambient-one" />
       <div className="map-ambient map-ambient-two" />
       <div className="india-leaflet" ref={mapContainerRef} role="application" aria-label="Interactive 3D map of India with visited states highlighted" />
+      <div className="map-zoom-controls" aria-label="Map zoom controls">
+        <button type="button" onClick={() => mapInstanceRef.current?.zoomIn()} aria-label="Zoom in">+</button>
+        <button type="button" onClick={() => mapInstanceRef.current?.zoomOut()} aria-label="Zoom out">−</button>
+      </div>
       <div className="map-caption map-caption-top"><span className="caption-dot" /> YOUR JOURNEY THROUGH INDIA</div>
       <div className="map-coverage-card" aria-label={`${stateCoverage.percent}% of Indian states and union territories visited`}>
         <span>INDIA VISITED</span>
