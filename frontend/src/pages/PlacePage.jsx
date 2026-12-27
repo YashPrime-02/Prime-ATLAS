@@ -19,7 +19,14 @@ function PhotoCard({ photo, index }) {
         {!failed && mediaUrl ? (
           photo.media_type === 'video'
             ? <video src={mediaUrl} title={photo.filename || 'Travel memory video'} controls playsInline preload="metadata" onError={() => setFailed(true)} />
-            : <img src={mediaUrl} alt={`${photo.description || 'Travel memory'} from ${photo.visited_on || 'this visit'}`} loading="lazy" onError={() => setFailed(true)} />
+            : (
+              <img
+                src={mediaUrl}
+                alt={`${photo.description || 'Travel memory'} from ${photo.visited_on || 'this visit'}`}
+                loading="lazy"
+                onError={() => setFailed(true)}
+              />
+            )
         ) : <div className="photo-placeholder"><Mountain size={28} /><span>MEDIA PREVIEW</span></div>}
         {photo.media_type !== 'video' && (
           <div className="photo-overlay">

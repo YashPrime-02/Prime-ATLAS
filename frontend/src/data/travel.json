@@ -1,6 +1,417 @@
 [
   {
-    "id": "08823efb0b5f4e81a455c80ff917ff23",
+    "slug": "alwar-rajasthan-india",
+    "country": "India",
+    "state": "Rajasthan",
+    "city": "Alwar",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 27.553,
+    "longitude": 76.6346,
+    "photos": [
+      {
+        "url": "/images/destinations/alwar-rajasthan-india/ALWAR_1.jpg",
+        "filename": "ALWAR_1.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/alwar-rajasthan-india/ALWAR_2.jpg",
+        "filename": "ALWAR_2.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/alwar-rajasthan-india/ALWAR_3.jpg",
+        "filename": "ALWAR_3.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/alwar-rajasthan-india/ALWAR_4.jpg",
+        "filename": "ALWAR_4.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/alwar-rajasthan-india/LANDMARK_01.jpg",
+        "filename": "LANDMARK_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/alwar-rajasthan-india/LANDMARK_02.jpg",
+        "filename": "LANDMARK_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/alwar-rajasthan-india/LANDMARK_03.jpg",
+        "filename": "LANDMARK_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/alwar-rajasthan-india/LANDMARK_04.jpg",
+        "filename": "LANDMARK_04.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "ayodhya-uttar-pradesh-india",
+    "country": "India",
+    "state": "Uttar Pradesh",
+    "city": "Ayodhya",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 26.7929,
+    "longitude": 82.1998,
+    "photos": [
+      {
+        "url": "/images/destinations/ayodhya-uttar-pradesh-india/AYODHYA_1.jpg",
+        "filename": "AYODHYA_1.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/ayodhya-uttar-pradesh-india/AYODHYA_2.jpg",
+        "filename": "AYODHYA_2.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/ayodhya-uttar-pradesh-india/AYODHYA_3.jpg",
+        "filename": "AYODHYA_3.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/ayodhya-uttar-pradesh-india/AYODHYA_4.jpg",
+        "filename": "AYODHYA_4.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/ayodhya-uttar-pradesh-india/CITY_01.jpg",
+        "filename": "CITY_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/ayodhya-uttar-pradesh-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "banaras-uttar-pradesh-india",
+    "country": "India",
+    "state": "Uttar Pradesh",
+    "city": "Varanasi",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 25.3176,
+    "longitude": 82.9739,
+    "photos": [
+      {
+        "url": "/images/destinations/banaras-uttar-pradesh-india/CITY_01.jpg",
+        "filename": "CITY_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/banaras-uttar-pradesh-india/CITY_02.jpg",
+        "filename": "CITY_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/banaras-uttar-pradesh-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/banaras-uttar-pradesh-india/CITY_04.jpg",
+        "filename": "CITY_04.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/banaras-uttar-pradesh-india/CITY_05.jpg",
+        "filename": "CITY_05.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/banaras-uttar-pradesh-india/CITY_06.jpg",
+        "filename": "CITY_06.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/banaras-uttar-pradesh-india/LANDMARK_05.jpg",
+        "filename": "LANDMARK_05.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/banaras-uttar-pradesh-india/LANDMARK_08.jpg",
+        "filename": "LANDMARK_08.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "bengaluru-karnataka-india",
+    "country": "India",
+    "state": "Karnataka",
+    "city": "Bengaluru",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 12.9716,
+    "longitude": 77.5946,
+    "photos": [
+      {
+        "url": "/images/destinations/bengaluru-karnataka-india/BENGALURU_1.jpg",
+        "filename": "BENGALURU_1.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/bengaluru-karnataka-india/BENGALURU_2.jpg",
+        "filename": "BENGALURU_2.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/bengaluru-karnataka-india/BENGALURU_3.jpg",
+        "filename": "BENGALURU_3.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/bengaluru-karnataka-india/BENGALURU_4.jpg",
+        "filename": "BENGALURU_4.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/bengaluru-karnataka-india/CITY_01.jpg",
+        "filename": "CITY_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/bengaluru-karnataka-india/CITY_02.jpg",
+        "filename": "CITY_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/bengaluru-karnataka-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/bengaluru-karnataka-india/CITY_04.jpg",
+        "filename": "CITY_04.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "coorg-karnataka-india",
+    "country": "India",
+    "state": "Karnataka",
+    "city": "Coorg",
+    "visited_on": "2026-09-11",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [
+      "Bus"
+    ],
+    "latitude": 12.42602,
+    "longitude": 75.7382,
+    "photos": [
+      {
+        "url": "/images/destinations/coorg-karnataka-india/COORG_1.jpg",
+        "filename": "COORG_1.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/coorg-karnataka-india/COORG_2.jpg",
+        "filename": "COORG_2.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/coorg-karnataka-india/LANDMARK_01.jpg",
+        "filename": "LANDMARK_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/coorg-karnataka-india/LANDMARK_02.jpg",
+        "filename": "LANDMARK_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/coorg-karnataka-india/LANDMARK_03.jpg",
+        "filename": "LANDMARK_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/coorg-karnataka-india/LANDMARK_04.jpg",
+        "filename": "LANDMARK_04.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/coorg-karnataka-india/LANDMARK_05.jpg",
+        "filename": "LANDMARK_05.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "delhi-india",
+    "country": "India",
+    "state": "Delhi",
+    "city": "Delhi",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "photos": [
+      {
+        "url": "/images/destinations/delhi-india/CITY_01.jpg",
+        "filename": "CITY_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/delhi-india/CITY_02.jpg",
+        "filename": "CITY_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/delhi-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/delhi-india/CITY_04.jpg",
+        "filename": "CITY_04.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "gorakhpur-uttar-pradesh-india",
+    "country": "India",
+    "state": "Uttar Pradesh",
+    "city": "Gorakhpur",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 26.7606,
+    "longitude": 83.3732,
+    "photos": [
+      {
+        "url": "/images/destinations/gorakhpur-uttar-pradesh-india/GORAKHPUR_1.jpg",
+        "filename": "GORAKHPUR_1.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/gorakhpur-uttar-pradesh-india/GORAKHPUR_2.jpg",
+        "filename": "GORAKHPUR_2.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "jaipur-rajasthan-india",
+    "country": "India",
+    "state": "Rajasthan",
+    "city": "Jaipur",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 26.9124,
+    "longitude": 75.7873,
+    "photos": [
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/CITY_01.jpg",
+        "filename": "CITY_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/CITY_02.jpg",
+        "filename": "CITY_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/CITY_04.jpg",
+        "filename": "CITY_04.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/CITY_05.jpg",
+        "filename": "CITY_05.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/CITY_06.jpg",
+        "filename": "CITY_06.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/JAIPUR_1.jpg",
+        "filename": "JAIPUR_1.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/JAIPUR_2.jpg",
+        "filename": "JAIPUR_2.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/jaipur-rajasthan-india/JAIPUR_3.jpg",
+        "filename": "JAIPUR_3.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "jammu-jammu-kashmir-india",
+    "country": "India",
+    "state": "Jammu and Kashmir",
+    "city": "Jammu",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 32.7266,
+    "longitude": 74.857,
+    "photos": [
+      {
+        "url": "/images/destinations/jammu-jammu-kashmir-india/CITY_EXTRA_01.jpg",
+        "filename": "CITY_EXTRA_01.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "kanpur-uttar-pradesh-india",
+    "country": "India",
+    "state": "Uttar Pradesh",
+    "city": "Kanpur",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 26.4499,
+    "longitude": 80.3319,
+    "photos": [
+      {
+        "url": "/images/destinations/kanpur-uttar-pradesh-india/CITY_EXTRA_01.jpg",
+        "filename": "CITY_EXTRA_01.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
     "slug": "lucknow-uttar-pradesh-india",
     "country": "India",
     "state": "Uttar Pradesh",
@@ -15,27 +426,180 @@
     "longitude": 80.92313,
     "photos": [
       {
-        "url": "/uploads/e03ff072dad34b51b398b0deb8c08ec0.png",
-        "filename": "Screenshot (31).png"
+        "url": "/images/destinations/lucknow-uttar-pradesh-india/CITY_02.jpg",
+        "filename": "CITY_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/lucknow-uttar-pradesh-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/lucknow-uttar-pradesh-india/CITY_04.jpg",
+        "filename": "CITY_04.jpg",
+        "media_type": "image"
       }
-    ],
-    "created_at": "2026-12-12T09:32:05.971972+00:00"
+    ]
   },
   {
-    "id": "0afa7ecffcf7452f9fc11335c5f07f2d",
-    "slug": "coorg-karnataka-india",
+    "slug": "mathura-uttar-pradesh-india",
     "country": "India",
-    "state": "Karnataka",
-    "city": "Coorg",
-    "visited_on": "2026-09-11",
+    "state": "Uttar Pradesh",
+    "city": "Mathura",
+    "visited_on": "2026-01-01",
     "description": "",
     "altitude_m": null,
-    "transport_modes": [
-      "Bus"
-    ],
-    "latitude": 12.42602,
-    "longitude": 75.7382,
-    "photos": [],
-    "created_at": "2026-12-12T09:47:16.639064+00:00"
+    "transport_modes": [],
+    "latitude": 27.4924,
+    "longitude": 77.6737,
+    "photos": [
+      {
+        "url": "/images/destinations/mathura-uttar-pradesh-india/CITY_01.jpg",
+        "filename": "CITY_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mathura-uttar-pradesh-india/CITY_02.jpg",
+        "filename": "CITY_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mathura-uttar-pradesh-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mathura-uttar-pradesh-india/CITY_04.jpg",
+        "filename": "CITY_04.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "mumbai-maharashtra-india",
+    "country": "India",
+    "state": "Maharashtra",
+    "city": "Mumbai",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 19.076,
+    "longitude": 72.8777,
+    "photos": [
+      {
+        "url": "/images/destinations/mumbai-maharashtra-india/CITY_01.jpg",
+        "filename": "CITY_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mumbai-maharashtra-india/CITY_02.jpg",
+        "filename": "CITY_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mumbai-maharashtra-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mumbai-maharashtra-india/CITY_04.jpg",
+        "filename": "CITY_04.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mumbai-maharashtra-india/CITY_05.jpg",
+        "filename": "CITY_05.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mumbai-maharashtra-india/CITY_06.jpg",
+        "filename": "CITY_06.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mumbai-maharashtra-india/MUMBAI_1.jpg",
+        "filename": "MUMBAI_1.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/mumbai-maharashtra-india/MUMBAI_2.jpg",
+        "filename": "MUMBAI_2.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "raibarelli-uttar-pradesh-india",
+    "country": "India",
+    "state": "Uttar Pradesh",
+    "city": "Raebareli",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 26.23,
+    "longitude": 81.24,
+    "photos": [
+      {
+        "url": "/images/destinations/raibarelli-uttar-pradesh-india/RAIBARELI_1.jpg",
+        "filename": "RAIBARELI_1.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "secunderabad-telengana-india",
+    "country": "India",
+    "state": "Telangana",
+    "city": "Secunderabad",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 17.4399,
+    "longitude": 78.4983,
+    "photos": [
+      {
+        "url": "/images/destinations/secunderabad-telengana-india/CITY_EXTRA_01.jpg",
+        "filename": "CITY_EXTRA_01.jpg",
+        "media_type": "image"
+      }
+    ]
+  },
+  {
+    "slug": "vrindavan-uttar-pradesh-india",
+    "country": "India",
+    "state": "Uttar Pradesh",
+    "city": "Vrindavan",
+    "visited_on": "2026-01-01",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [],
+    "latitude": 27.5806,
+    "longitude": 77.7006,
+    "photos": [
+      {
+        "url": "/images/destinations/vrindavan-uttar-pradesh-india/CITY_01.jpg",
+        "filename": "CITY_01.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/vrindavan-uttar-pradesh-india/CITY_02.jpg",
+        "filename": "CITY_02.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/vrindavan-uttar-pradesh-india/CITY_03.jpg",
+        "filename": "CITY_03.jpg",
+        "media_type": "image"
+      },
+      {
+        "url": "/images/destinations/vrindavan-uttar-pradesh-india/CITY_04.jpg",
+        "filename": "CITY_04.jpg",
+        "media_type": "image"
+      }
+    ]
   }
 ]

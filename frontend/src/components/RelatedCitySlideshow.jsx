@@ -20,7 +20,10 @@ export default function RelatedCitySlideshow({ destination }) {
     <div className="city-hero-carousel" aria-label={`Photos of ${destination.city}`}>
       {photo ? (
         <div className="city-hero-background is-active" key={photo.url}>
-          <img src={photo.url?.startsWith('http') ? photo.url : photo.url} alt="" />
+          <img
+            src={photo.url?.startsWith('http') ? photo.url : photo.url}
+            alt={destination.city}
+          />
         </div>
       ) : null}
       <div className="city-hero-image-shade" />

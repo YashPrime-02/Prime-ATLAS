@@ -27,7 +27,10 @@ Prime ElseWorlds is an interactive travel atlas for exploring personal journeys 
 ```text
 frontend/
 ├── public/
-│   └── uploads/       # Bundled travel images
+│   ├── images/
+│   │   └── destinations/
+│   │       └── <destination-slug>/  # Images grouped by destination
+│   └── data/          # Shared imagery and other public data
 └── src/
     ├── components/    # Interactive atlas and layout components
     ├── data/          # Travel records and India GeoJSON
@@ -58,8 +61,8 @@ Open `http://localhost:5173` in a browser.
 Travel destinations and visits are included directly in the frontend, making the atlas simple to host and easy to maintain.
 
 - Edit `frontend/src/data/travel.json` to update destinations, visits, descriptions, or media references.
-- Add replacement or additional images to `frontend/public/uploads/`.
-- Reference bundled images from travel data using `/uploads/<filename>`.
+- Add replacement or additional images to `frontend/public/images/destinations/<destination-slug>/`.
+- Reference bundled destination images from travel data using `/images/destinations/<destination-slug>/<filename>`.
 - Update `frontend/src/data/india-states.json` to change the bundled India map boundaries.
 
 The atlas does not require an admin panel, account system, upload service, or database. Its published content is managed in source and deployed as part of the frontend.
