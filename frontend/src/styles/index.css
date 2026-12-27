@@ -1381,3 +1381,138 @@ body { background-image: radial-gradient(ellipse at 50% -20%, rgba(32, 90, 142, 
   .gallery-actions > span { width: 100%; }
   .gallery-action-button { min-height: 32px; padding: 0 8px; font-size: 7px; }
 }
+
+/* Small-screen refinements (desktop styles remain unchanged). */
+@media (max-width: 700px) {
+  body { min-width: 320px; overflow-x: hidden; }
+  .app-shell { width: 100%; overflow-x: hidden; }
+
+  .site-header {
+    height: calc(70px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .brand-lockup { min-width: 0; }
+  .brand-mark { width: 34px; height: 34px; flex-basis: 34px; }
+  .brand-name { font-size: 15px; }
+  .header-actions { margin-left: auto; }
+
+  .hero-section {
+    height: auto;
+    min-height: 660px;
+    padding: calc(105px + env(safe-area-inset-top)) 18px 72px;
+  }
+  .hero-content { position: relative; z-index: 5; width: 100%; }
+  .hero-kicker { max-width: calc(100vw - 36px); font-size: 7px; }
+  .kicker-year { display: none; }
+  .hero-title {
+    margin-top: 28px;
+    font-size: clamp(44px, 14.5vw, 64px);
+    line-height: .9;
+    letter-spacing: -2.8px;
+  }
+  .hero-copy { max-width: 300px; font-size: 12px; line-height: 1.65; }
+  .hero-actions { align-items: flex-start; gap: 16px; }
+  .hero-globe-wrap {
+    width: 92vw;
+    height: 92vw;
+    max-height: 410px;
+    right: -34%;
+    top: 300px;
+  }
+  .globe-hud { display: none; }
+  .globe-interaction-hint { display: none; }
+  .hero-bottomline { left: 18px; right: 18px; bottom: 24px; }
+
+  .atlas-section { padding: 64px 16px 72px; }
+  .section-heading { width: 100%; }
+  .section-heading h2 { font-size: clamp(36px, 11vw, 46px); line-height: .98; }
+  .section-heading > p { max-width: 100%; font-size: 11px; }
+  .atlas-layout { width: 100%; }
+  .map-column, .map-stage { width: 100%; min-width: 0; }
+  .map-stage { min-height: 330px; height: min(92vw, 430px); }
+  .atlas-aside { width: 100%; }
+  .stat-list { width: 100%; }
+  .destinations-section { padding: 64px 16px 72px; }
+  .destinations-heading { width: 100%; }
+  .destinations-heading h2 { font-size: clamp(32px, 9.8vw, 42px); }
+  .destination-strip { width: 100%; }
+  .destination-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .destination-row { min-width: 0; }
+  .destination-name { min-width: 0; overflow-wrap: anywhere; }
+  .closing-note { padding: 64px 16px; }
+  .closing-note h2 { font-size: clamp(38px, 11vw, 48px); }
+
+  .place-hero {
+    min-height: 500px;
+    height: auto;
+    padding: calc(28px + env(safe-area-inset-top)) 18px 50px;
+  }
+  .back-link { left: 18px; top: 92px; }
+  .place-heading { width: 100%; margin-top: 120px; }
+  .place-heading h1 {
+    font-size: clamp(54px, 17vw, 72px);
+    line-height: .92;
+    letter-spacing: -3px;
+  }
+  .place-subtitle { font-size: 13px; }
+  .place-metadata { gap: 12px 16px; }
+  .place-metadata span { font-size: 8px; }
+  .place-hero-stamp { top: 82px; right: 18px; }
+  .city-hero-carousel { min-height: 500px; }
+  .city-hero-counter { right: 18px; }
+
+  .gallery-section { padding: 58px 16px 72px; }
+  .gallery-heading h2 { font-size: clamp(36px, 11vw, 44px); }
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+  .photo-card-caption { gap: 8px; font-size: 6px; }
+  .pagination { width: 100%; }
+
+  .credits-page {
+    padding: calc(42px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 72px max(18px, env(safe-area-inset-left));
+  }
+  .credits-heading h1 { font-size: clamp(44px, 14vw, 68px); }
+  .credits-heading > p { font-size: 12px; }
+  .credits-item { grid-template-columns: 30px minmax(0, 1fr); }
+
+  .site-footer { padding: 34px 18px calc(34px + env(safe-area-inset-bottom)); }
+  .footer-content { width: 100%; }
+  .footer-right { min-width: 0; }
+  .footer-right a { white-space: normal; }
+}
+
+@media (max-width: 430px) {
+  .hero-section { min-height: 630px; }
+  .hero-title { font-size: clamp(42px, 13.8vw, 58px); }
+  .hero-globe-wrap { top: 330px; right: -38%; opacity: .45; }
+  .primary-button, .text-button { min-height: 44px; }
+
+  .destinations-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .destination-count { white-space: normal; }
+  .destination-row { grid-template-columns: 27px minmax(0, 1fr) 18px; }
+  .destination-name { font-size: 20px; }
+
+  .place-hero { min-height: 540px; }
+  .place-heading { margin-top: 118px; }
+  .place-heading h1 { font-size: clamp(50px, 16vw, 66px); }
+  .place-metadata { align-items: flex-start; flex-direction: column; }
+  .place-hero-stamp { width: 76px; height: 76px; }
+
+  .photo-grid { grid-template-columns: 1fr; gap: 24px; }
+  .photo-card:nth-child(2n) { margin-top: 0; }
+  .photo-card-image { aspect-ratio: 4 / 5; }
+  .pagination > div { flex-wrap: wrap; }
+
+  .credits-item { grid-template-columns: 1fr; gap: 5px; }
+  .credits-number { padding-top: 0; }
+}
+
+@media (max-width: 350px) {
+  .brand-copy { display: none; }
+  .hero-title { font-size: 40px; }
+  .hero-actions { align-items: flex-start; flex-direction: column; }
+  .section-heading h2 { font-size: 34px; }
+  .place-heading h1 { font-size: 48px; }
+  .place-hero-stamp { display: none; }
+}

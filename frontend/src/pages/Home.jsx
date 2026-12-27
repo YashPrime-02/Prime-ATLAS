@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, Camera, MapPin, MoveUpRight, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Camera } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import IndiaMap from '../components/IndiaMap'
@@ -8,19 +8,17 @@ import AtlasLoader from '../components/AtlasLoader'
 import GlobeStage from '../components/GlobeStage'
 import { api } from '../services/api'
 
-export default function Home({ refreshKey, onAddMemory, adminSession, onSessionExpired }) {
+export default function Home() {
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [deleteError, setDeleteError] = useState('')
-  const [deletingSlug, setDeletingSlug] = useState('')
   const navigate = useNavigate()
 
   const loadEntries = () => {
     setLoading(true)
     api.getTravel().then((data) => { setEntries(data); setError('') }).catch((err) => setError(err.message)).finally(() => setLoading(false))
   }
-  useEffect(loadEntries, [refreshKey])
+  useEffect(loadEntries, [])
   useEffect(() => {
     const intro = gsap.timeline({ defaults: { ease: 'power3.out' } })
     intro.fromTo('.hero-kicker, .hero-title, .hero-copy, .hero-actions', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .12, delay: .15 })
@@ -63,25 +61,6 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
   }, [loading, destinations.length])
 
   const openDestination = (entry) => navigate(`/place/${entry.slug}`)
-  const deleteDestination = async (destination) => {
-    const confirmed = window.confirm(
-      `Delete ${destination.city} and all its memories? This permanently removes local uploads and removes all photo references from the atlas. Google Drive originals will remain in Drive.`,
-    )
-    if (!confirmed) return
-
-    setDeletingSlug(destination.slug)
-    setDeleteError('')
-    try {
-      await api.deleteTravelDestination(adminSession.token, destination.slug)
-      loadEntries()
-    } catch (deleteFailure) {
-      if (deleteFailure.status === 401) onSessionExpired?.()
-      setDeleteError(deleteFailure.message)
-    } finally {
-      setDeletingSlug('')
-    }
-  }
-
   return (
     <main id="top">
       <section className="hero-section">
@@ -91,7 +70,6 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
           <p className="hero-copy">A living collection of places I've wandered, roads I've taken, and moments I want to keep close.</p>
           <div className="hero-actions">
             <a href="#atlas" className="primary-button">Explore the atlas <ArrowDown size={16} /></a>
-            <button className="text-button" onClick={onAddMemory}>Add to the journey <MoveUpRight size={15} /></button>
           </div>
         </div>
         <div className="hero-globe-wrap">
@@ -112,7 +90,7 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
         </div>
         <div className="atlas-layout">
           <div className="map-column">
-            {loading ? <div className="map-loading"><AtlasLoader label="Gathering your journeys" /></div> : <IndiaMap entries={entries} onOpenDestination={openDestination} onEmptyState={(stateName) => onAddMemory({ country: 'India', state: stateName })} />}
+            {loading ? <div className="map-loading"><AtlasLoader label="Gathering your journeys" /></div> : <IndiaMap entries={entries} onOpenDestination={openDestination} />}
           </div>
           <aside className="atlas-aside">
             <div className="aside-index">A / 001</div>
@@ -124,7 +102,6 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
               <div className="stat-item"><span>MEMORIES SAVED</span><strong>{totalPhotos.toString().padStart(2, '0')}</strong></div>
             </div>
             {error && <div className="inline-error">The atlas couldn't load: {error}</div>}
-            <button className="aside-add" onClick={onAddMemory}><span>+</span> Add a travel memory <ArrowUpRight size={14} /></button>
             <div className="map-legend"><span className="legend-swatch visited" /> Visited <span className="legend-swatch empty" /> Not visited yet</div>
           </aside>
         </div>
@@ -146,28 +123,16 @@ export default function Home({ refreshKey, onAddMemory, adminSession, onSessionE
                   <span className="destination-date">{new Date(destination.visited_on).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                   <ArrowUpRight size={17} />
                 </button>
-                {adminSession?.token && (
-                  <button
-                    type="button"
-                    className="destination-delete-button"
-                    onClick={() => deleteDestination(destination)}
-                    disabled={deletingSlug === destination.slug}
-                    aria-label={`Delete all ${destination.city} memories`}
-                  >
-                    <Trash2 size={14} /> <span>{deletingSlug === destination.slug ? 'Deleting…' : 'Delete'}</span>
-                  </button>
-                )}
               </div>
             ))}
           </div>
         ) : (
-          <div className="empty-journal"><Camera size={22} /><div><strong>Your map is ready to begin.</strong><p>Save a place you’ve visited and its story will appear here.</p></div><button onClick={onAddMemory}>Add your first memory <ArrowUpRight size={14} /></button></div>
+          <div className="empty-journal"><Camera size={22} /><div><strong>Your map is ready to begin.</strong><p>Places you’ve visited will appear here.</p></div></div>
         )}
-        {deleteError && <p className="destination-delete-error" role="alert">{deleteError}</p>}
       </section>
 
       <section className="closing-note">
-        <span>KEEP GOING</span><h2>Somewhere new is<br /><em>always around the bend.</em></h2><button onClick={onAddMemory}>Add your next stop <MapPin size={15} /></button>
+        <span>KEEP GOING</span><h2>Somewhere new is<br /><em>always around the bend.</em></h2>
       </section>
     </main>
   )

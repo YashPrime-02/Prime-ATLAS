@@ -1,0 +1,41 @@
+[
+  {
+    "id": "08823efb0b5f4e81a455c80ff917ff23",
+    "slug": "lucknow-uttar-pradesh-india",
+    "country": "India",
+    "state": "Uttar Pradesh",
+    "city": "Lucknow",
+    "visited_on": "2026-10-31",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [
+      "Flight"
+    ],
+    "latitude": 26.83928,
+    "longitude": 80.92313,
+    "photos": [
+      {
+        "url": "/uploads/e03ff072dad34b51b398b0deb8c08ec0.png",
+        "filename": "Screenshot (31).png"
+      }
+    ],
+    "created_at": "2026-12-12T09:32:05.971972+00:00"
+  },
+  {
+    "id": "0afa7ecffcf7452f9fc11335c5f07f2d",
+    "slug": "coorg-karnataka-india",
+    "country": "India",
+    "state": "Karnataka",
+    "city": "Coorg",
+    "visited_on": "2026-09-11",
+    "description": "",
+    "altitude_m": null,
+    "transport_modes": [
+      "Bus"
+    ],
+    "latitude": 12.42602,
+    "longitude": 75.7382,
+    "photos": [],
+    "created_at": "2026-12-12T09:47:16.639064+00:00"
+  }
+]
